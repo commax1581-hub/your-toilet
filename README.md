@@ -72,6 +72,9 @@ python update.py                                   # 수집 → 변경 분류 �
 python update.py --publish data/processed/update_<날짜>   # 사람이 확인한 뒤 반영
 python build_sgg_codes.py && python build_app_data.py && python check_data.py && python golden.py
 python bump_version.py                             # 그리고 commit → push (자동 배포)
+# **공통지식도 함께 커밋한다** — `build_sgg_codes.py`는 `data/sgg_codes.json`과
+# `../공통지식/기준자료/행정구역/자치단체코드_시군구코드.json`에 **같이 쓴다**. 화장실만 올리면
+# 공통 표의 '확인일·기준본'이 낡은 채로 남는다(2026-10-24에 실제로 빠뜨렸다).
 ```
 - 보고서의 **사람이 볼 목록 5가지**를 본다. 특히 **`swapped_ids.csv`**(같은 번호, 다른 시설)는 결정 칸을 채워야 반영된다 — 원천이 관리번호를 재사용하면 **우리 영구번호가 다른 화장실을 가리킨다**(사례지식 6-33).
 - 원천 주소를 급히 고칠 때: `data/address_overrides.csv`
