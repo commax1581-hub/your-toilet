@@ -126,14 +126,69 @@ def check_mountain(r, best):
             '장소위도': place['위도'], '장소경도': place['경도']}      # 앱에서 핀을 장소(입구·주차장 쪽) 좌표로 옮길 수 있게
 
 
+SIDO_SHORT = {'경상남도': '경남', '경상북도': '경북', '충청남도': '충남', '충청북도': '충북', '경기도': '경기',
+              '전라남도': '전남', '전라북도': '전북', '강원도': '강원', '서울특별시': '서울', '부산광역시': '부산',
+              '대구광역시': '대구', '인천광역시': '인천', '광주광역시': '광주', '대전광역시': '대전', '울산광역시': '울산'}
+# 아는 시도 이름(긴꼴·짧은꼴). 비어 있으면 '이미 시도로 시작하는 주소'를 못 알아보고 자치단체를 덧붙이게 되므로
+# 기본값을 깔아 두고, 자료에 새 시도명이 있으면 set_sido_keys로 더한다(지우지 않는다).
+_sido_keys = set(SIDO_SHORT) | set(SIDO_SHORT.values()) | {
+    '강원특별자치도', '전북특별자치도', '제주특별자치도', '세종특별자치시', '세종'}
+
+
+def sido_key(s):
+    s = str(s).strip()
+    return SIDO_SHORT.get(s, s)
+
+
+def set_sido_keys(vals):
+    """자료에 나온 시도 이름을 사전에 더한다 — 새 시도명이 생겨도 코드를 안 고치게"""
+    for v in vals:
+        v = str(v).strip()
+        if v:
+            _sido_keys.update({v, sido_key(v)})
+
+
+def queries(r, q):
+    """맨 주소는 전국에서 같은 도로명을 찾아 다른 도시에 꽂힌다(T38: '중앙로 358' → 광주가 아니라 동두천).
+    시도로 시작하지 않는 주소에는 자치단체를 앞에 붙여 묻는다 — 시도+시군구 먼저, 안 되면 시도만."""
+    if not q:
+        return []
+    head = q.split()[0]
+    if head in _sido_keys or sido_key(head) in _sido_keys:
+        return [q]
+    sido, sgg = str(r.get('코드시도', '')).strip(), str(r.get('코드시군구', '')).strip()
+    if not sido or sido in q or sido_key(sido) in q:
+        return [q]                           # 자치단체를 모르거나 이미 적혀 있으면 손대지 않는다(두 번 붙지 않게)
+    if re.search(r'[시군구]$', head):          # '함평군 ○○로 1' — 시군구는 이미 있다
+        return [f'{sido} {q}']
+    out = [f'{sido} {sgg} {q}'.replace('  ', ' ').strip(), f'{sido} {q}']
+    return list(dict.fromkeys(out))
+
+
+def region_ok(r, res):
+    """찾은 좌표가 배정된 자치단체 밖이면 믿지 않는다 — 원본 주소에 시도가 적혀 있을 때는 주소를 따른다"""
+    ka = str(res.get('카카오주소', '')).split()
+    if not ka:
+        return True
+    want = sido_key(r.get('코드시도', ''))
+    if not want:
+        return True
+    asked = str(res.get('조회주소', '')).split()
+    if asked and (asked[0] in _sido_keys or sido_key(asked[0]) in _sido_keys) and sido_key(asked[0]) != want:
+        return True                          # 원본이 다른 시도 주소를 적었다(김포공항역=서울) → 주소가 우선
+    return sido_key(ka[0]) == want
+
 def locate(r):
     cands = []
     if r['검증결과'] == '정상' and r['정규주소']:
         cands.append(r['정규주소'])
     cands += [clean(r['소재지도로명주소']), clean(r['소재지지번주소'])]
     best = None
-    for q in dict.fromkeys(c for c in cands if c):
+    tried = [v for c in cands if c for v in queries(r, c)]
+    for q in dict.fromkeys(tried):
         res = by_address(q)
+        if res and not region_ok(r, res):
+            res = None                       # 다른 자치단체에 꽂힌 결과는 버린다(T38)
         if res and (best is None or ORDER[res['좌표정확도']] < ORDER[best['좌표정확도']]):
             best = res
         if best and best['좌표정확도'] == 'A':
@@ -151,9 +206,10 @@ def locate(r):
         lot = clean(r['소재지지번주소'])
         for q, note in ((re.sub(r'(\d+)-\d+\s*$', r'\1', lot), '본번 필지로 찾음'),
                         (re.sub(r'\s*(산\s*)?\d+(-\d+)?\s*$', '', lot), '동·리 중심')):
-            res = by_address(q) if q != lot else None
-            if res:
-                return {**res, '좌표정확도': 'C', '좌표비고': note}
+            for qq in (queries(r, q) if q != lot else []):
+                res = by_address(qq)
+                if res and region_ok(r, res):
+                    return {**res, '좌표정확도': 'C', '좌표비고': note}
     return best or {'좌표정확도': 'X', '좌표출처': '', '좌표비고': '주소·장소 검색 실패'}
 
 
@@ -165,6 +221,7 @@ def main():
     if a.limit:
         df = df.head(a.limit)
     rows = df.to_dict('records')
+    set_sido_keys(df['코드시도'].unique())
     print(f'{len(rows):,}곳 좌표 변환', flush=True)
     out, done = [], 0
     with ThreadPoolExecutor(WORKERS) as ex:
@@ -185,6 +242,11 @@ def main():
     print('\n좌표 정확도 × 구분')
     print(pd.crosstab(geo['좌표정확도'], geo['구분명'], margins=True))
     print('\n산지(B산) 교차 확인', geo.loc[geo['좌표정확도'] == 'B산', '산지확인'].value_counts().to_dict())
+    disp = geo['좌표정확도'].isin(['A', 'B', 'B산', 'P'])
+    off = geo[disp].apply(lambda r: not region_ok(r, r), axis=1)
+    print(f'\n배정 자치단체 밖에 꽂힌 표시 등급 핀 {int(off.sum()):,}곳(T38 회귀 감시)')
+    if int(off.sum()):
+        print(geo[disp][off][['관리번호', '화장실명', '코드시도', '조회주소', '카카오주소', '좌표정확도']].head(20).to_string(index=False))
     ok = geo[geo['좌표정확도'] != 'X']
     same = ok.groupby([ok['위도'].astype(float).round(5), ok['경도'].astype(float).round(5)]).size()
     print(f'\n같은 좌표에 2곳 이상: 좌표 {int((same > 1).sum()):,}개, 화장실 {int(same[same > 1].sum()):,}곳')

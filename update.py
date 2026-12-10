@@ -77,10 +77,16 @@ def propose(raw_file):
     ovr = overrides(reg)
     reprocess = set(json.loads((P / 'reprocess_ids.json').read_text()))
     retry = set(prev_geo.index[prev_geo['좌표정확도'].isin(['C', 'X'])]) & set(cur['관리번호'])
-    targets = reprocess | retry | (set(ovr) & set(cur['관리번호']))
     road, lot = cur['소재지도로명주소'].str.strip(), cur['소재지지번주소'].str.strip()
     regions = code_regions(cur, road.where(road != '', lot))
-    print(f'\n다시 처리 {len(targets):,}곳 (신규·주소 변경·짝 {len(reprocess):,} · 지난번 C/X {len(retry):,} · 수기 보정 {len(set(ovr) & set(cur["관리번호"])):,}), 나머지 좌표 이어받기')
+    gt.set_sido_keys({sido for sido, _ in regions.values()})   # 시도 이름 사전(T38) — 없으면 맨 주소를 전국에서 찾는다
+    # 지난번에 배정 자치단체 **밖에** 꽂힌 표시 등급 핀도 다시 처리한다(T38). C/X를 다시 보는 것과 같은 까닭이고,
+    # 등급이 A라서 '좋은 핀'으로 보여 이어받기로 48일을 넘긴 적이 있다(2026-10-24 → 12-11).
+    offregion = {m for m, g in prev_geo.iterrows()
+                 if g['좌표정확도'] in ('A', 'B', 'B산', 'P') and not gt.region_ok(g, g)} & set(cur['관리번호'])
+    targets = reprocess | retry | offregion | (set(ovr) & set(cur['관리번호']))
+    print(f'\n다시 처리 {len(targets):,}곳 (신규·주소 변경·짝 {len(reprocess):,} · 지난번 C/X {len(retry):,} · '
+          f'자치단체 밖 {len(offregion):,} · 수기 보정 {len(set(ovr) & set(cur["관리번호"])):,}), 나머지 좌표 이어받기')
 
     rows = []
     for r in cur.to_dict('records'):
