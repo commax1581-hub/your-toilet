@@ -5,7 +5,8 @@
   python update.py --raw FILE            수집 없이 이 원본으로(시험·재실행)
   python update.py --publish DIR         제안 반영: 확인 목록 결정(이어받기) → 대장 → 기준본 → 캠퍼스 건물 좌표 → 위치 검증
 
-바뀐 곳만 다시 처리(주소 정제·좌표): 신규 · 주소 변경 · 삭제+신규 짝의 새 번호 · 지난번 좌표 C/X(지자체가 고쳤을 수 있음) · 수기 주소 보정
+바뀐 곳만 다시 처리(주소 정제·좌표): 신규 · 주소 변경 · 삭제+신규 짝의 새 번호 · 지난번 좌표 C/X(지자체가 고쳤을 수 있음)
+ · 지난번 핀이 배정 **시도 밖**에 꽂힌 곳(T38 — 등급이 A라도 동네가 틀릴 수 있다) · 수기 주소 보정
 나머지는 지난 기준본의 좌표를 그대로 이어받는다(카카오 캐시를 새로 받아도 핀이 흔들리지 않게). 주소 외 항목(이름·시간·설비)은 이번 원본 값.
 이상 감지(diff_update 반영 중단 조건)에 걸리면 멈추고, 앱 데이터는 지난 판 그대로.
 수기 주소 보정: data/address_overrides.csv (영구번호, 수정주소, 사유, 날짜) — 원천 오류를 급히 고칠 때, 다음 갱신에도 유지
@@ -80,13 +81,13 @@ def propose(raw_file):
     road, lot = cur['소재지도로명주소'].str.strip(), cur['소재지지번주소'].str.strip()
     regions = code_regions(cur, road.where(road != '', lot))
     gt.set_sido_keys({sido for sido, _ in regions.values()})   # 시도 이름 사전(T38) — 없으면 맨 주소를 전국에서 찾는다
-    # 지난번에 배정 자치단체 **밖에** 꽂힌 표시 등급 핀도 다시 처리한다(T38). C/X를 다시 보는 것과 같은 까닭이고,
+    # 지난번에 배정 **시도 밖에** 꽂힌 표시 등급 핀도 다시 처리한다(T38). C/X를 다시 보는 것과 같은 까닭이고,
     # 등급이 A라서 '좋은 핀'으로 보여 이어받기로 48일을 넘긴 적이 있다(2026-10-24 → 12-11).
     offregion = {m for m, g in prev_geo.iterrows()
                  if g['좌표정확도'] in ('A', 'B', 'B산', 'P') and not gt.region_ok(g, g)} & set(cur['관리번호'])
     targets = reprocess | retry | offregion | (set(ovr) & set(cur['관리번호']))
     print(f'\n다시 처리 {len(targets):,}곳 (신규·주소 변경·짝 {len(reprocess):,} · 지난번 C/X {len(retry):,} · '
-          f'자치단체 밖 {len(offregion):,} · 수기 보정 {len(set(ovr) & set(cur["관리번호"])):,}), 나머지 좌표 이어받기')
+          f'시도 밖 {len(offregion):,} · 수기 보정 {len(set(ovr) & set(cur["관리번호"])):,}), 나머지 좌표 이어받기')
 
     rows = []
     for r in cur.to_dict('records'):

@@ -96,6 +96,7 @@ python check_docs.py              # 문서끼리·문서와 코드가 어긋나�
 python test_diff_update.py   # 변경 분류·번호 유지(15항목)
 python test_hours.py         # 개방시간 해석(57항목)
 python test_hours_js.py      # hours.py ↔ app/hours.js 맞대보기 (node 필요)
+python test_geocode_region.py # 맨 주소에 자치단체 붙여 묻기·시도 밖 결과 버리기(T38, 13항목)
 python golden.py             # 골든 표본 100곳 + 역 30곳. 갱신은 --make / --make-rail
 ```
 
