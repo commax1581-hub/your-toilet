@@ -1,7 +1,8 @@
 """좌표 변환 — 카카오 주소검색(+ 장소검색 보조)으로 화장실마다 위도·경도와 좌표 정확도를 붙인다.
 주소 후보 순서: 도로명주소 API 정규주소(정상일 때) → 원본 도로명 → 원본 지번. 가장 정확한 결과를 채택.
 시도로 시작하지 않는 주소에는 자치단체를 앞에 붙여 묻고(queries), 결과가 배정 시도 밖이면 버린다(region_ok) — T38.
-시도는 늘 보고, 시군구는 우리가 지역을 붙여 물은 결과와 장소검색(P) 결과에만 요구한다(버그이력 T38).
+시도는 늘 보고, 시군구는 우리가 지역을 붙여 물은 결과와 장소검색(P) 결과에만 요구한다 —
+**시군구는 이름이 아니라 법정동코드 앞 5자리로** 대조한다(개편 구역에서 맞는 결과를 버리지 않게). 버그이력 T38.
 좌표 정확도 (카카오 address_type 기준):
   A 건물  ROAD_ADDR — 건물 위치
   B 필지  REGION_ADDR — 번지(필지) 위치. 건물 없는 공원·야외 화장실. '산' 번지는 넓어서 B산으로 따로
@@ -85,7 +86,8 @@ def by_address(q):
     if g == 'B' and (d.get('address') or {}).get('mountain_yn') == 'Y':
         g = 'B산'
     return {'위도': float(d['y']), '경도': float(d['x']), '좌표정확도': g, '카카오주소': d['address_name'],
-            '카카오주소종류': d['address_type'], '좌표출처': 'kakao_addr', '조회주소': q}
+            '카카오주소종류': d['address_type'], '좌표출처': 'kakao_addr', '조회주소': q,
+            '카카오법정동코드': (d.get('address') or {}).get('b_code', '')}
 
 
 def by_place(name, sgg, near):
@@ -131,6 +133,18 @@ def check_mountain(r, best):
 SIDO_SHORT = {'경상남도': '경남', '경상북도': '경북', '충청남도': '충남', '충청북도': '충북', '경기도': '경기',
               '전라남도': '전남', '전라북도': '전북', '강원도': '강원', '서울특별시': '서울', '부산광역시': '부산',
               '대구광역시': '대구', '인천광역시': '인천', '광주광역시': '광주', '대전광역시': '대전', '울산광역시': '울산'}
+# 자치단체코드(7) → 시군구코드(5). 시군구를 **이름으로** 비교하면 행정구역 개편 뒤 맞는 결과를 버린다
+# (서구 ≠ 서해구, 중구 ≠ 제물포구) → 코드로 대조한다(착한가격 세션 #60이 알려 준 꼴, 2026-12-11).
+_sgg_code = {}
+
+
+def set_sgg_codes(path=None):
+    p = Path(path) if path else (ROOT / 'data' / 'sgg_codes.json')
+    if p.exists():
+        _sgg_code.update(json.loads(p.read_text(encoding='utf-8')))
+    return len(_sgg_code)
+
+
 # 아는 시도 이름(긴꼴·짧은꼴). 비어 있으면 '이미 시도로 시작하는 주소'를 못 알아보고 자치단체를 덧붙이게 되므로
 # 기본값을 깔아 두고, 자료에 새 시도명이 있으면 set_sido_keys로 더한다(지우지 않는다).
 _sido_keys = set(SIDO_SHORT) | set(SIDO_SHORT.values()) | {
@@ -161,6 +175,12 @@ def queries(r, q):
     sido, sgg = str(r.get('코드시도', '')).strip(), str(r.get('코드시군구', '')).strip()
     if not sido or sido in q or sido_key(sido) in q:
         return [q]                           # 자치단체를 모르거나 이미 적혀 있으면 손대지 않는다(두 번 붙지 않게)
+    w = q.split()
+    if len(w) >= 2 and re.search(r'[시군구]$', w[1]):
+        # 첫 낱말이 아는 시도가 아닌데 **둘째 낱말이 시군구**다 → 첫 낱말이 깨진 시도다
+        # ('서을특별시 광진구 …', '경상님도 양산시 …', '경기도수원시 영통구 …'). 바꿔 끼워 먼저 묻는다.
+        # 원본 오타는 지역을 앞에 붙여도 남아 있어 못 찾는다(착한가격 #60, 2026-12-11).
+        return list(dict.fromkeys([f'{sido} ' + ' '.join(w[1:]), f'{sido} {q}']))
     if re.search(r'[시군구]$', head):          # '함평군 ○○로 1' — 시군구는 이미 있다
         return [f'{sido} {q}']
     out = [f'{sido} {sgg} {q}'.replace('  ', ' ').strip(), f'{sido} {q}']
@@ -193,8 +213,12 @@ def region_ok(r, res):
     if sido_key(ka[0]) != want:
         return False
     if _we_added_region(r, res) or str(res.get('좌표출처', '')) == 'kakao_place':
+        mine = _sgg_code.get(str(r.get('개방자치단체코드', ''))[:7], '')
+        got = str(res.get('카카오법정동코드', ''))[:5]
+        if mine and got:
+            return mine == got               # 코드로 대조 — 개편된 구역에서도 맞는 결과를 버리지 않는다
         sgg = str(r.get('코드시군구', '')).replace(' ', '')
-        if sgg and len(ka) > 1:
+        if sgg and len(ka) > 1:              # 코드가 없는 결과(장소검색)는 이름으로 — 개편 구역은 아직 약하다
             k = ka[1].replace(' ', '')
             if sgg not in k and k not in sgg:
                 return False                 # 같은 시도, 다른 시군구 (유아숲공원: 동구 → 남구 5km)
@@ -246,6 +270,7 @@ def main():
         df = df.head(a.limit)
     rows = df.to_dict('records')
     set_sido_keys(df['코드시도'].unique())
+    set_sgg_codes()
     print(f'{len(rows):,}곳 좌표 변환', flush=True)
     out, done = [], 0
     with ThreadPoolExecutor(WORKERS) as ex:
@@ -256,7 +281,7 @@ def main():
                 save_cache()
                 print(f'  {done:,}/{len(rows):,}', flush=True)
     save_cache()
-    cols = ['위도', '경도', '좌표정확도', '좌표출처', '카카오주소', '카카오주소종류', '조회주소', '카카오장소ID', '카카오장소명', '이름유사도', '산지확인', '산지거리m', '장소위도', '장소경도', '좌표비고']
+    cols = ['위도', '경도', '좌표정확도', '좌표출처', '카카오주소', '카카오주소종류', '카카오법정동코드', '조회주소', '카카오장소ID', '카카오장소명', '이름유사도', '산지확인', '산지거리m', '장소위도', '장소경도', '좌표비고']
     geo = pd.DataFrame(out).reindex(columns=list(df.columns) + [c for c in cols if c not in df.columns])
     geo.to_csv(P / 'toilets_geo.csv', index=False, encoding='utf-8-sig')
 

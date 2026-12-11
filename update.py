@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT.parent / '공통지식' / '도구'))
 from same_thing import judge_same                      # noqa: E402 — 동일성 판정은 공통지식에 있다
 P = ROOT / 'data' / 'processed'
 OVR = ROOT / 'data' / 'address_overrides.csv'
-GEO_COLS = ['위도', '경도', '좌표정확도', '좌표출처', '카카오주소', '카카오주소종류', '조회주소', '카카오장소ID', '카카오장소명',
+GEO_COLS = ['위도', '경도', '좌표정확도', '좌표출처', '카카오주소', '카카오주소종류', '카카오법정동코드', '조회주소', '카카오장소ID', '카카오장소명',
             '이름유사도', '산지확인', '산지거리m', '장소위도', '장소경도', '좌표비고']
 ADDR_COLS = ['코드시도', '코드시군구', '조회주소종류', '검증결과', '정규주소', '지번주소', '우편번호', 'juso시도', 'juso시군구', '읍면동',
              '건물명', '건물관리번호', '행정구역코드', '도로명코드', '지하여부', '건물본번', '건물부번', '후보수', '비고']
@@ -81,6 +81,7 @@ def propose(raw_file):
     road, lot = cur['소재지도로명주소'].str.strip(), cur['소재지지번주소'].str.strip()
     regions = code_regions(cur, road.where(road != '', lot))
     gt.set_sido_keys({sido for sido, _ in regions.values()})   # 시도 이름 사전(T38) — 없으면 맨 주소를 전국에서 찾는다
+    gt.set_sgg_codes()                                        # 시군구는 이름이 아니라 코드로 대조(T38)
     # 지난번에 배정 **시도 밖에** 꽂힌 표시 등급 핀도 다시 처리한다(T38). C/X를 다시 보는 것과 같은 까닭이고,
     # 등급이 A라서 '좋은 핀'으로 보여 이어받기로 48일을 넘긴 적이 있다(2026-10-24 → 12-11).
     offregion = {m for m, g in prev_geo.iterrows()
