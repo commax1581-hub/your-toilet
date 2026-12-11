@@ -96,7 +96,17 @@ def build():
     # 덮은 범위를 스스로 말하게 — 일반구는 자치단체가 아니므로 분모에서 뺀다
     자치단체 = {c for c, (_, nm) in by_code.items() if not (nm.endswith('구') and '시' in nm)}
     빠짐 = sorted(자치단체 - set(table.values()))
-    print(f'  덮은 자치단체 {len(set(table.values()))}/{len(자치단체)}' + (f' · 빠짐 {", ".join(by_code[c][1] for c in 빠짐)}' if 빠짐 else ''))
+    print(f'  덮은 자치단체(이번 원본) {len(set(table.values()))}/{len(자치단체)}' + (f' · 빠짐 {", ".join(by_code[c][1] for c in 빠짐)}' if 빠짐 else ''))
+    # 공통 표는 **지난 회차에 알던 코드를 지우지 않는다.** 이 표를 다른 프로젝트가 읽기 때문이다
+    # (통학로_장학금 scripts/build_region.py). 2026-12-11에 강원 인제군이 원본에 행을 내지 않자 줄이 사라졌다.
+    # 화장실 자기 파일(OUT)은 이번 자료 그대로 두고, 공통 표만 이어 붙인다.
+    prev = json.loads(SHARED.read_text(encoding='utf-8')).get('대응', {}) if SHARED.exists() else {}
+    kept = {c: v for c, v in prev.items() if c not in table}
+    shared = dict(sorted({**table, **kept}.items()))
+    # by_code는 **시군구코드**로 색인된다 — 이어받은 줄은 자치단체코드이므로 그 값(시군구코드)으로 이름을 찾는다
+    nm = lambda c: (f'{by_code[kept[c]][0]} {by_code[kept[c]][1]}' if kept.get(c) in by_code else c)
+    if kept:
+        print(f'  지난 표에서 이어받은 코드 {len(kept)}곳(이번 원본에 행 없음): {", ".join(nm(c) for c in sorted(kept))}')
     SHARED.write_text(json.dumps({
         '설명': '행안부 **자치단체코드**(7자리) → **시군구코드**(법정동 5자리). 공공데이터에 자치단체코드만 있고 법정동코드가 없을 때 잇는 표.',
         '확인일': date.today().isoformat(),
@@ -106,11 +116,15 @@ def build():
             f'**전국 표가 아니다.** 공중화장실을 관리하는 자치단체 {len(table)}곳 — 전국 자치단체 {len(자치단체)}곳(일반구 39 제외) 중 {len(set(table.values()))}곳({len(set(table.values()))/len(자치단체)*100:.0f}%).'
             + (f' 빠진 곳: {", ".join(f"{by_code[c][0]} {by_code[c][1]}" for c in 빠짐)} — 원본에 행이 아예 없다(화장실을 제출하지 않은 자치단체).' if 빠짐 else '')
             + ' 없는 코드는 그 원천에서 같은 방법으로 더한다',
+            '**지난 회차에 알던 코드는 지우지 않는다.** 이번 원본에 행이 없는 자치단체도 전에 정한 값을 그대로 둔다 — '
+            '이 표를 읽는 다른 프로젝트에서 줄이 사라지면 손실이기 때문이다. 어느 것이 그런 줄인지는 아래 '
+            '`이번 원본에 없음`에 적는다(값은 그만큼 오래된 것일 수 있다)',
             '**값은 자치단체(시·군·구) 단위다.** 일반구(수원시팔달구 등)는 자치단체가 아니라 모시로 올렸다 — 일반구까지 알아야 하면 그 행의 주소를 직접 법정동코드로 정제한다',
             '**드물게 다른 시도 기관이 관리자로 적힌 행이 있다**(목포 화장실이 양산시 소관). 시도가 어긋나면 주소를 따른다',
             '자치단체코드는 **개방자치단체코드**(공공데이터 표준)와 같은 체계다. 행정표준코드의 기관코드와 혼동하지 않는다',
         ],
-        '대응': table,
+        '이번 원본에 없음': {c: nm(c) for c in sorted(kept)},
+        '대응': shared,
     }, ensure_ascii=False, indent=1), encoding='utf-8')
     print(f'저장: 공통지식/기준자료/행정구역/{SHARED.name}')
     return table, by_code, geo

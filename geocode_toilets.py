@@ -1,7 +1,7 @@
 """좌표 변환 — 카카오 주소검색(+ 장소검색 보조)으로 화장실마다 위도·경도와 좌표 정확도를 붙인다.
 주소 후보 순서: 도로명주소 API 정규주소(정상일 때) → 원본 도로명 → 원본 지번. 가장 정확한 결과를 채택.
 시도로 시작하지 않는 주소에는 자치단체를 앞에 붙여 묻고(queries), 결과가 배정 시도 밖이면 버린다(region_ok) — T38.
-검사는 **시도까지만**이다. 같은 시도 안에서 시군구가 틀린 핀은 아직 걸리지 않는다(버그이력 T38 「남은 빈틈」).
+시도는 늘 보고, 시군구는 우리가 지역을 붙여 물은 결과와 장소검색(P) 결과에만 요구한다(버그이력 T38).
 좌표 정확도 (카카오 address_type 기준):
   A 건물  ROAD_ADDR — 건물 위치
   B 필지  REGION_ADDR — 번지(필지) 위치. 건물 없는 공원·야외 화장실. '산' 번지는 넓어서 B산으로 따로
@@ -120,7 +120,7 @@ def check_mountain(r, best):
     if not place:
         return {**best, '산지확인': '장소 없음'}
     d = dist_m((best['위도'], best['경도']), (place['위도'], place['경도']))
-    if d <= MT_NEAR:
+    if d <= MT_NEAR and region_ok(r, place):
         return {**place, '좌표정확도': 'B산', '산지확인': '장소로 교체', '산지거리m': round(d),
                 '좌표비고': f'임야 필지 {best["카카오주소"]} → 같은 이름 장소({round(d)}m)'}
     return {**best, '산지확인': '중간' if d <= MT_FAR else '멀리 떨어짐', '산지거리m': round(d),
@@ -167,9 +167,20 @@ def queries(r, q):
     return list(dict.fromkeys(out))
 
 
+def _we_added_region(r, res):
+    """우리가 자치단체를 붙여 물은 주소인가 — 원본에는 지역이 적혀 있지 않았다.
+    원본이 적은 주소는 경계·관리 지자체 차이로 시군구가 어긋나는 것이 정상인 행이 있어(28곳) 손대지 않는다."""
+    sido = str(r.get('코드시도', '')).strip()
+    if not sido or sido not in str(res.get('조회주소', '')):
+        return False
+    src = str(r.get('소재지도로명주소', '')) + str(r.get('소재지지번주소', ''))
+    return sido not in src and sido_key(sido) not in src
+
+
 def region_ok(r, res):
-    """찾은 좌표가 배정된 **시도** 밖이면 믿지 않는다 — 원본 주소에 시도가 적혀 있을 때는 주소를 따른다.
-    시군구는 아직 보지 않는다(T38 「남은 빈틈」)."""
+    """찾은 좌표가 배정된 자치단체 밖이면 믿지 않는다 — 원본 주소에 시도가 적혀 있을 때는 주소를 따른다.
+    시도는 늘 본다. **시군구는** 우리가 지역을 붙여 물은 결과와 장소검색(P) 결과에만 요구한다 —
+    그 둘은 「전국에서 이름으로 찾은 것」이라 다른 구에 꽂혀도 아무 표시가 남지 않는다(T38 남은 빈틈, 2026-12-11)."""
     ka = str(res.get('카카오주소', '')).split()
     if not ka:
         return True
@@ -179,7 +190,15 @@ def region_ok(r, res):
     asked = str(res.get('조회주소', '')).split()
     if asked and (asked[0] in _sido_keys or sido_key(asked[0]) in _sido_keys) and sido_key(asked[0]) != want:
         return True                          # 원본이 다른 시도 주소를 적었다(김포공항역=서울) → 주소가 우선
-    return sido_key(ka[0]) == want
+    if sido_key(ka[0]) != want:
+        return False
+    if _we_added_region(r, res) or str(res.get('좌표출처', '')) == 'kakao_place':
+        sgg = str(r.get('코드시군구', '')).replace(' ', '')
+        if sgg and len(ka) > 1:
+            k = ka[1].replace(' ', '')
+            if sgg not in k and k not in sgg:
+                return False                 # 같은 시도, 다른 시군구 (유아숲공원: 동구 → 남구 5km)
+    return True
 
 def locate(r):
     cands = []
@@ -200,6 +219,8 @@ def locate(r):
         sgg = ' '.join(x for x in (r['코드시도'], r['코드시군구']) if x)
         near = (best['위도'], best['경도']) if best else None
         place = by_place(r['화장실명'], sgg, near)
+        if place and not region_ok(r, place):
+            place = None                     # 장소검색도 자치단체 밖이면 버린다(T38)
         if place:
             place['좌표비고'] = f'주소 결과 {best["카카오주소"]}(대략)' if best else '주소 검색 실패'
             best = place
@@ -247,7 +268,7 @@ def main():
     print('\n산지(B산) 교차 확인', geo.loc[geo['좌표정확도'] == 'B산', '산지확인'].value_counts().to_dict())
     disp = geo['좌표정확도'].isin(['A', 'B', 'B산', 'P'])
     off = geo[disp].apply(lambda r: not region_ok(r, r), axis=1)
-    print(f'\n배정 시도 밖에 꽂힌 표시 등급 핀 {int(off.sum()):,}곳(T38 회귀 감시 — 시군구는 아직 안 본다)')
+    print(f'\n배정 시도 밖에 꽂힌 표시 등급 핀 {int(off.sum()):,}곳(T38 회귀 감시)')
     if int(off.sum()):
         print(geo[disp][off][['관리번호', '화장실명', '코드시도', '조회주소', '카카오주소', '좌표정확도']].head(20).to_string(index=False))
     ok = geo[geo['좌표정확도'] != 'X']
