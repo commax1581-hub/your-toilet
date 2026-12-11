@@ -2,7 +2,9 @@
 주소 후보 순서: 도로명주소 API 정규주소(정상일 때) → 원본 도로명 → 원본 지번. 가장 정확한 결과를 채택.
 시도로 시작하지 않는 주소에는 자치단체를 앞에 붙여 묻고(queries), 결과가 배정 시도 밖이면 버린다(region_ok) — T38.
 시도는 늘 보고, 시군구는 우리가 지역을 붙여 물은 결과와 장소검색(P) 결과에만 요구한다 —
-**시군구는 이름이 아니라 법정동코드 앞 5자리로** 대조한다(개편 구역에서 맞는 결과를 버리지 않게). 버그이력 T38.
+**시군구는 이름이 아니라 코드 묶음이 겹치는지로** 본다 — 공통지식 `기준자료/행정구역/regions.py`의
+`codes_of`가 옛 이름을 새 코드 묶음으로 바꿔 준다(옛 서구 → 서해구·검단구). 이름으로도, 코드 하나끼리도 안 된다.
+버그이력 T38 · 공통 표본 `공통지식/기준자료/지역관문/`(14줄).
 좌표 정확도 (카카오 address_type 기준):
   A 건물  ROAD_ADDR — 건물 위치
   B 필지  REGION_ADDR — 번지(필지) 위치. 건물 없는 공원·야외 화장실. '산' 번지는 넓어서 B산으로 따로
@@ -133,6 +135,39 @@ def check_mountain(r, best):
 SIDO_SHORT = {'경상남도': '경남', '경상북도': '경북', '충청남도': '충남', '충청북도': '충북', '경기도': '경기',
               '전라남도': '전남', '전라북도': '전북', '강원도': '강원', '서울특별시': '서울', '부산광역시': '부산',
               '대구광역시': '대구', '인천광역시': '인천', '광주광역시': '광주', '대전광역시': '대전', '울산광역시': '울산'}
+# 행정구역 이름 → 시군구코드 — **공통지식 기준자료를 불러 쓴다**(고치지 않는다).
+# 이름으로 비교하면 개편 뒤 맞는 결과를 버리고(서구 != 서해구), 코드 하나끼리 비교해도 안 맞는다
+# (옛 서구 28245 → 서해구 28275 + 검단구 28290). codes_of는 **옛 이름을 새 코드 묶음으로** 바꿔 준다.
+_regions = None
+
+
+def regions():
+    '''공통지식 기준자료/행정구역/regions.py — 없으면 None(그러면 시군구를 묻지 않는다)'''
+    global _regions
+    if _regions is None:
+        import importlib.util
+        p = ROOT.parent / '공통지식' / '기준자료' / '행정구역' / 'regions.py'
+        if not p.exists():
+            _regions = False
+        else:
+            spec = importlib.util.spec_from_file_location('regions', p)
+            m = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(m)
+            _regions = m
+    return _regions or None
+
+
+def sgg_codes_of(expr, hint=''):
+    ''''서구' + '인천광역시' → {'28275','28290'} · 못 바꾸면 빈 집합(그러면 묻지 않는다)'''
+    R = regions()
+    if not R or not str(expr).strip():
+        return set()
+    try:
+        return set(R.codes_of(expr, hint)['시군구'])
+    except Exception:
+        return set()
+
+
 # 자치단체코드(7) → 시군구코드(5). 시군구를 **이름으로** 비교하면 행정구역 개편 뒤 맞는 결과를 버린다
 # (서구 ≠ 서해구, 중구 ≠ 제물포구) → 코드로 대조한다(착한가격 세션 #60이 알려 준 꼴, 2026-12-11).
 _sgg_code = {}
@@ -203,7 +238,7 @@ def region_ok(r, res):
     그 둘은 「전국에서 이름으로 찾은 것」이라 다른 구에 꽂혀도 아무 표시가 남지 않는다(T38 남은 빈틈, 2026-12-11)."""
     ka = str(res.get('카카오주소', '')).split()
     if not ka:
-        return True
+        return False                         # 확인할 주소가 없으면 믿지 않는다(표본 11번) — 틀린 핀보다 없는 핀
     want = sido_key(r.get('코드시도', ''))
     if not want:
         return True
@@ -213,15 +248,16 @@ def region_ok(r, res):
     if sido_key(ka[0]) != want:
         return False
     if _we_added_region(r, res) or str(res.get('좌표출처', '')) == 'kakao_place':
-        mine = _sgg_code.get(str(r.get('개방자치단체코드', ''))[:7], '')
-        got = str(res.get('카카오법정동코드', ''))[:5]
-        if mine and got:
-            return mine == got               # 코드로 대조 — 개편된 구역에서도 맞는 결과를 버리지 않는다
-        sgg = str(r.get('코드시군구', '')).replace(' ', '')
-        if sgg and len(ka) > 1:              # 코드가 없는 결과(장소검색)는 이름으로 — 개편 구역은 아직 약하다
-            k = ka[1].replace(' ', '')
-            if sgg not in k and k not in sgg:
-                return False                 # 같은 시도, 다른 시군구 (유아숲공원: 동구 → 남구 5km)
+        mine = sgg_codes_of(r.get('코드시군구', ''), r.get('코드시도', ''))
+        if not mine:
+            return True                      # 배정 시군구를 코드로 못 바꿨다 → 물을 수 없다(세종은 시군구 칸이 비어 있다)
+        b = str(res.get('카카오법정동코드', ''))[:5]
+        if b:
+            return b in mine                 # 법정동코드가 있으면 그것으로(주소검색)
+        got = sgg_codes_of(res.get('카카오주소', ''))
+        if not got:
+            return True                      # 결과를 코드로 못 바꿨다 → 묻지 않는다
+        return bool(mine & got)              # 겹치면 같은 곳 (옛 서구 → 서해구 · 옛 동구 → 제물포구)
     return True
 
 def locate(r):
