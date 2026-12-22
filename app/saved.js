@@ -102,7 +102,7 @@ function renderSaved() {
   const places = list.filter((x) => x.k === 'p'), spots = list.filter((x) => x.k !== 'p');
   const body = $('#saved-body');
   body.innerHTML = `
-    ${S.base ? `<button class="btn ghost" id="b-savehere"><svg><use href="#i-star"/></svg>지금 보고 있는 자리 저장 — ${esc(S.base.name || shortAddr(S.base.addr))}</button>` : ''}
+    ${S.base ? `<button class="btn ghost wrap" id="b-savehere"><svg><use href="#i-star"/></svg><span>지금 보고 있는 자리 저장<br><b>${esc(S.base.name || shortAddr(S.base.addr))}</b></span></button>` : ''}
     <h3 class="ssec">자주 가는 자리 ${places.length ? `<span>${places.length}</span>` : ''}</h3>
     ${places.length ? places.map((x, i) => savedRow(x, list.indexOf(x), 'fav')).join('')
       : '<div class="sempty">집·회사처럼 <b>자주 가는 자리</b>를 저장해 두면, 그 둘레 화장실을 한 번에 볼 수 있어요.</div>'}

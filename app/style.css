@@ -25,6 +25,9 @@ button{font-family:inherit}
 .btn.main{background:var(--brand-grad);color:#fff;box-shadow:0 4px 12px rgba(67,56,202,.28)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn[disabled]{opacity:.5}
+/* 주소가 들어가는 단추는 한 줄에 안 들어간다 — 두 줄로 흐른다(T46) */
+.btn.wrap{white-space:normal;justify-content:flex-start;text-align:left;line-height:1.5;gap:8px}
+.btn.wrap svg{flex:none}
 .btn svg{width:1.25rem;height:1.25rem}
 .bar{padding:12px 14px 10px;border-bottom:1px solid var(--line);background:var(--paper);position:relative;z-index:2;display:flex;align-items:center;gap:10px}
 .bar .grow{min-width:0;flex:1}
@@ -50,30 +53,49 @@ button{font-family:inherit}
 .body{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
 .note{font-size:0.75rem;color:var(--sub);background:var(--soft);border-radius:10px;padding:8px 10px;margin:8px 0}
 .note b{color:var(--ink)}
-.spin{width:22px;height:22px;border:3px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+/* 도는 표시 — 인라인 <span>이라 width/height가 무시돼 막대처럼 찌그러졌다(T49) */
+.spin{display:block;flex:none;margin:0 auto;width:22px;height:22px;border:3px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 
 /* ① 첫 화면 */
 #s-home{background:#1e4f96 center/cover no-repeat}
-#s-home .scrim{position:absolute;left:0;right:0;top:0;height:42%;background:linear-gradient(180deg,rgba(15,25,70,.45),rgba(15,25,70,0))}
-.h-title{position:absolute;left:0;right:0;top:12vh;text-align:center;color:#fff;opacity:.9;z-index:2}
+/* 낮 하늘 위 흰 글씨가 1.6:1까지 떨어졌다 — 글씨 뒤에만 어두운 띠를 깔아 또렷하게(T48).
+   띠일 뿐 흰 바닥판을 덮지 않아 하늘 그림은 그대로 보인다. */
+#s-home .scrim{position:absolute;left:0;right:0;top:0;height:58%;background:linear-gradient(180deg,rgba(10,18,56,.80),rgba(10,18,56,0))}
+#s-home::after{content:'';position:absolute;left:0;right:0;bottom:0;height:54%;z-index:1;pointer-events:none;
+  background:linear-gradient(0deg,rgba(8,14,40,.74),rgba(8,14,40,.46) 46%,rgba(8,14,40,0))}
+.h-title{position:absolute;left:0;right:0;top:12vh;text-align:center;color:#fff;z-index:2}
 /* 포스터 느낌 — 굵기가 여러 개인 명조(Noto Serif KR)의 Light(300). 송명은 굵기가 400 하나뿐이라 가늘게 할 수 없었다 */
 .h-title .ko{font-family:'Noto Serif KR',serif;font-weight:300;font-size:min(44px,11.8vw);white-space:nowrap;letter-spacing:.15em;text-indent:.15em;text-shadow:0 2px 10px rgba(20,20,60,.35)}
-.h-title .sub{font-family:'Noto Serif KR',serif;font-weight:300;margin-top:12px;font-size:1rem;letter-spacing:.08em}
+/* 부제·'지금 어디세요?'는 글씨 뒤에만 띠를 깔았다 — 화면 전체를 덮는 그라데이션으로는
+   어느 세기로도 4.5:1이 안 나왔고(최고 3.52), 하늘 그림을 다 가려야 했다.
+   알파 .62 = 순백 구름 위에서도 흰 글씨가 5.3:1 이상(T48). */
+.h-title .sub{font-family:'Noto Serif KR',serif;font-weight:300;margin-top:12px;font-size:1rem;letter-spacing:.08em;
+  display:inline-block;background:rgba(8,14,40,.62);padding:5px 14px;border-radius:999px}
 .h-bottom{position:absolute;left:14px;right:14px;bottom:calc(16px + var(--safe-b));z-index:2}
-.h-bottom .ask{font-family:'Noto Serif KR',serif;text-align:center;color:#fff;font-weight:400;font-size:1.125rem;text-shadow:0 1px 10px rgba(10,20,60,.75);margin-bottom:10px}
+.h-bottom .ask{text-align:center;margin-bottom:10px}
+.h-bottom .ask span{font-family:'Noto Serif KR',serif;color:#fff;font-weight:400;font-size:1.125rem;
+  display:inline-block;background:rgba(8,14,40,.62);padding:5px 16px;border-radius:999px}
 .glass{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-/* 유리 박스 — 배경 그림이 비치게(첫 화면의 인상이 배경이라 가리지 않는다) */
-.gbox{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  border-radius:20px;padding:16px 10px;text-align:center;color:#fff;text-shadow:0 1px 6px rgba(10,20,60,.35);font-family:inherit;cursor:pointer}
+/* 단추는 속을 채워 또렷하게 — 유리 박스는 낮 하늘 위에서 글씨가 1.7:1이었다(T48).
+   단추 둘레로 하늘 그림은 그대로 보인다 — 흰 바닥판을 깔지 않는다. */
+.gbox{background:#fff;border:1px solid rgba(255,255,255,.92);border-radius:20px;padding:16px 10px;text-align:center;
+  color:#15202b;text-shadow:none;font-family:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(8,14,40,.28)}
 .gbox .gi{width:1.625rem;height:1.625rem}
 .gbox .t{font-weight:800;font-size:1rem;margin-top:8px}
-.gbox .s{font-size:0.6875rem;opacity:.85;margin-top:2px}
-.gbox.primary{background:linear-gradient(135deg,rgba(67,56,202,.6),rgba(109,40,217,.6));border-color:rgba(255,255,255,.5)}
-.gbox[disabled]{opacity:.7}
-.h-bottom .msg{font-size:0.7812rem;color:#fff;text-align:center;margin-top:10px;display:none;text-shadow:0 1px 8px rgba(10,20,60,.6);
-  background:rgba(180,83,9,.85);border-radius:12px;padding:8px 10px}
-.h-bottom .msg.on{display:block}
+.gbox .s{font-size:0.75rem;color:#5b6875;margin-top:2px}
+.gbox.primary{background:linear-gradient(135deg,#4338ca,#6d28d9);border-color:rgba(255,255,255,.55);color:#fff}
+.gbox.primary .s{color:rgba(255,255,255,.9)}
+/* 위치를 찾는 동안에도 글씨는 또렷하게 — 단추 전체를 흐리면 '위치 확인 중'이 안 읽혔다(T49) */
+.gbox[disabled]{opacity:1;cursor:default}
+.gbox.primary[disabled]{background:linear-gradient(135deg,#372fa5,#5a21b4)}
+/* 위치를 못 받았을 때 — 안내는 한 줄로 줄이고 다시 누를 자리를 옆에 둔다(T48) */
+.h-bottom .msg{font-size:0.8125rem;color:#fff;margin-top:10px;display:none;align-items:center;justify-content:center;gap:10px;
+  background:rgba(154,70,8,.94);border-radius:12px;padding:7px 8px 7px 12px}
+.h-bottom .msg.on{display:flex}
+/* 이름은 retry — .again·#b-again은 지도의 '이 지역에서 다시 찾기'가 이미 쓴다(T48) */
+.h-bottom .msg .retry{flex:none;border:0;border-radius:10px;background:#fff;color:#8a3f00;font-weight:800;
+  font-size:0.8125rem;padding:0 12px;min-height:2.75rem;cursor:pointer;font-family:inherit;white-space:nowrap}
 /* ②③④ 지도·핀 */
 .mapwrap{position:relative;flex:1;background:#e8eef0}
 #map{position:absolute;inset:0}
@@ -94,7 +116,9 @@ button{font-family:inherit}
 .search input{border:0;outline:0;font:inherit;font-size:0.9375rem;width:100%;background:transparent;color:var(--ink)}
 .search input::placeholder{color:var(--sub);opacity:1}
 .search .go{flex:none;border:0;background:var(--brand-grad);color:#fff;font-weight:800;font-size:0.8125rem;border-radius:9px;padding:7px 12px;cursor:pointer}
-.sug{border-bottom:1px solid var(--line);padding:11px 2px;cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+/* 검색 결과 — <button>은 color를 물려받지 않아 브라우저 기본색(검정)으로 남았고,
+   어두운 화면에서 대비가 1.24:1까지 떨어졌다(T47). 글씨색을 명시한다. */
+.sug{border-bottom:1px solid var(--line);padding:11px 2px;cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;color:var(--ink)}
 .sug b{display:block;font-size:0.9375rem}
 .sug span{display:block;font-size:0.75rem;color:var(--sub)}
 .sug .wc{margin-top:3px;font-weight:700}
@@ -165,6 +189,13 @@ button{font-family:inherit}
   --open:#4ade80; --open-soft:#12301f; --warn:#fbbf24; --warn-soft:#3a2a10; --shut-soft:#232b35;
   --male:#7aa2ff; --female:#ff8a8a; --acc:#6cc7f5; --baby:#fb923c; --pub:#2dd4bf; --opn:#2dd4bf;
 }
+/* 브라우저 기본 위젯(스크롤 막대·기본 단추)까지 어두운 판으로 — 거르기 줄이 하얇게 튀었다(T50) */
+:root[data-theme="dark"]{color-scheme:dark}
+/* 역 상세의 '보통 첫차~막차'는 고정 밝은 색이라 어두운 화면에서 하얀 덩어리였다(T50) */
+:root[data-theme="dark"] .st.ask{background:#243041;color:#c3d0de}
+:root[data-theme="dark"] .st.shut{color:#97a3b1}
+/* 가까운 곳 안내는 주황이 아니라 차분한 색으로(T47) */
+:root[data-theme="dark"] .sug .wc.near{color:var(--sub);font-weight:600}
 :root[data-theme="dark"] .card{box-shadow:none}
 :root[data-theme="dark"] .card.shut{background:#131a22}
 :root[data-theme="dark"] .basebar button,
@@ -182,8 +213,11 @@ button{font-family:inherit}
 :root[data-theme="dark"] #map2{filter:brightness(.88) contrast(1.02)}   /* 지도만 살짝 낮춰 눈부심을 줄인다 */
 :root[data-theme="dark"] .addrbox,
 :root[data-theme="dark"] .bar{background:var(--paper)}
-:root[data-theme="dark"] .gbox{background:rgba(22,29,38,.55);border-color:rgba(255,255,255,.28)}
-:root[data-theme="dark"] .gbox.primary{background:linear-gradient(135deg,rgba(91,82,214,.58),rgba(124,79,224,.58))}
+:root[data-theme="dark"] .gbox{background:#e8edf3;border-color:rgba(255,255,255,.35);color:#131a22}
+:root[data-theme="dark"] .gbox .s{color:#4a5663}
+:root[data-theme="dark"] .gbox.primary{background:linear-gradient(135deg,#5b52d6,#7c4fe0);color:#fff}
+:root[data-theme="dark"] .gbox.primary .s{color:rgba(255,255,255,.9)}
+:root[data-theme="dark"] .gbox.primary[disabled]{background:linear-gradient(135deg,#4b43b4,#6940bd)}
 
 /* ── 보기 설정 시트 ───────────────────────── */
 /* 아래 메뉴(.tabbar 40)와 '홈 화면에 추가' 띠(.instchip 55)보다 위 — 안 그러면 맨 아래 '닫기'가 가려서 안 눌린다(T43) */
@@ -370,7 +404,11 @@ body.hastab .body{padding-bottom:calc(4.5rem + var(--safe-b))}
 .stx b{display:block;font-weight:800;font-size:0.9375rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stx span{display:block;font-size:0.75rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sdist{font-weight:800;font-size:0.8125rem;white-space:nowrap}
-.sdel{border:0;background:none;color:var(--sub);font-size:1rem;min-width:2.75rem;min-height:2.75rem;cursor:pointer}
+/* 지우기 ✕ — 그림에 크기가 없어 SVG 기본값 300×150으로 그려져 카드 폭의 85%를 먹고
+   이름을 폭 0으로 밀어냈다(T46). 누르는 자리는 2.75rem 그대로 두고 **그림만** 작게 한다. */
+.sdel{border:0;background:none;color:var(--sub);font-size:1rem;min-width:2.75rem;min-height:2.75rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex:none;padding:0}
+.sdel svg{width:1rem;height:1rem;flex:none}
 .sempty{background:var(--soft);border-radius:14px;padding:16px;font-size:0.8125rem;color:var(--sub);line-height:1.7}
 .sfoot{margin-top:18px;font-size:0.75rem;color:var(--sub);line-height:1.7}
 .infoacts{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}

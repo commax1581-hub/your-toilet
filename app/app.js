@@ -167,10 +167,13 @@ function homeFav() {
   box.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go)));
 }
 
-function homeMsg(t) {
+/** 첫 화면 안내 — retry가 참이면 '다시 시도' 단추를 함께 보인다(T48).
+    길게 설명하는 대신 한 줄로 줄이고, 다시 누를 자리를 옆에 둔다. */
+function homeMsg(t, retry) {
   const el = $('#home-msg');
-  el.innerHTML = t || '';
+  el.innerHTML = t ? `<span>${t}</span>${retry ? '<button type="button" class="retry" id="b-retry">다시 시도</button>' : ''}` : '';
   el.classList.toggle('on', !!t);
+  if (t && retry) $('#b-retry').onclick = () => $('#b-gps').click();
 }
 
 /* ── 데이터 ─────────────────────────────── */
@@ -246,7 +249,7 @@ $('#b-gps').onclick = () => {
   if (!navigator.geolocation) return homeMsg('이 브라우저는 위치를 알려주지 않아요. <b>다른 곳</b>으로 찾아 주세요.');
   const btn = $('#b-gps'), keep = btn.innerHTML;
   btn.disabled = true;
-  btn.innerHTML = '<span class="spin" style="margin:0 auto"></span><div class="t">위치 확인 중</div><div class="s">잠시만요</div>';
+  btn.innerHTML = '<span class="spin"></span><div class="t">위치 확인 중</div><div class="s">잠시만요</div>';
   homeMsg('');
   navigator.geolocation.getCurrentPosition(
     (p) => {
@@ -257,9 +260,7 @@ $('#b-gps').onclick = () => {
     },
     (err) => {
       btn.disabled = false; btn.innerHTML = keep;
-      homeMsg(err.code === 1
-        ? '위치를 쓸 수 없어요. <b>다른 곳</b>에서 주소·장소 이름으로 찾을 수 있어요.'
-        : '위치를 받지 못했어요(신호가 약할 수 있어요). <b>다른 곳</b>으로 찾아 주세요.');
+      homeMsg(err.code === 1 ? '위치를 쓸 수 없어요.' : '위치를 받지 못했어요.', true);
     },
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
   );
