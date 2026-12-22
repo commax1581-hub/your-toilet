@@ -15,6 +15,13 @@ const SRC_DATA = {
   '서울교통공사': 'https://www.data.go.kr/data/15044453/fileData.do',
 };
 const RAIL_LIST = 'https://www.data.go.kr/tcs/dss/selectDataSetList.do?keyword=%EA%B5%AD%EA%B0%80%EC%B2%A0%EB%8F%84%EA%B3%B5%EB%8B%A8%20%ED%99%94%EC%9E%A5%EC%8B%A4';
+/** 받침이 있으면 '이', 없으면 '가' — 출처가 국가철도공단(받침 O)·서울교통공사(받침 X) 둘이라
+    '가'로 고정하면 "국가철도공단가"가 된다. 한글이 아니면 '가'로 둔다. */
+function iga(word) {
+  const c = String(word || '').trim().slice(-1).charCodeAt(0);
+  if (!(c >= 0xac00 && c <= 0xd7a3)) return '가';
+  return (c - 0xac00) % 28 ? '이' : '가';
+}
 const srcData = (src) => SRC_DATA[String(src || '').trim()] || RAIL_LIST;
 
 
@@ -114,7 +121,7 @@ function openRailDetail(st, m) {
   $('#detail-body').innerHTML = `
     <div class="dhead rail">
       <div class="dn"><span class="ln">${esc(lineLabel(st))}</span>${esc(st.n)}역</div>
-      <div class="da">${esc(st.op)} · <b>${esc(st.src)}</b>가 제공한 정보</div>
+      <div class="da">${esc(st.op)} · <b>${esc(st.src)}</b>${iga(st.src)} 제공한 정보</div>
       <div class="meta">${s.html}</div>
       ${m != null ? `<div class="dm"><svg><use href="#i-walk"/></svg>${m < 1000 ? `${Math.round(m)}m` : `${(m / 1000).toFixed(1)}km`} · 걸어서 약 ${Math.max(1, Math.round(m / WALK))}분</div>` : ''}
     </div>
