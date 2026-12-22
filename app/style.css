@@ -462,6 +462,36 @@ body.hastab .body{padding-bottom:calc(4.5rem + var(--safe-b))}
 .sdel{border:0;background:none;color:var(--sub);font-size:1rem;min-width:2.75rem;min-height:2.75rem;cursor:pointer;
   display:flex;align-items:center;justify-content:center;flex:none;padding:0}
 .sdel svg{width:1rem;height:1rem;flex:none}
+/* 이름 붙이기 단추·창(과제 18) */
+.slab{border:0;background:none;color:var(--sub);min-width:2.75rem;min-height:2.75rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex:none;padding:0}
+.slab svg{width:1.0625rem;height:1.0625rem;flex:none}
+.nsub{font-size:0.8125rem;color:var(--sub);margin:-4px 0 12px;line-height:1.5}
+.nquick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.nlab{display:block;font-size:0.8125rem;color:var(--sub);font-weight:800;margin-bottom:6px}
+.nin{width:100%;box-sizing:border-box;min-height:3rem;border:1px solid var(--line);border-radius:12px;
+  padding:0 12px;font:inherit;font-size:1rem;background:var(--paper);color:var(--ink);margin-bottom:12px}
+/* 지우기는 붉은 글씨 — 되돌릴 수 없는 단추는 색으로도 알린다(과제 21).
+   `--shut`은 **없는 변수**라 처음엔 글씨가 검정으로 남았다 — 있는 것은 `--shut-soft`뿐이다. */
+.srow .sdel{color:#b4232a}
+:root[data-theme="dark"] .srow .sdel{color:#ff8a8a}
+/* 움직임을 줄인 기기에서도 누른 표는 남긴다 — 크기 대신 밝기로(과제 21·22) */
+.btn:active,.gbox:active,.chip:active,.srow:active,.card:active,.railbox:active,.sug:active,
+.mcard:active,.tabbar button:active,.mfilter:active,.dgo:active,.mgo:active,.sdel:active,.slab:active{filter:brightness(.92)}
+/* 누를 때 반응 — 눈으로만 보이는 반응이 없어 눌렸는지 몰랐다(과제 21) */
+.btn:active,.gbox:active,.chip:active,.srow:active,.card:active,.railbox:active,.sug:active,
+.mcard:active,.tabbar button:active,.mfilter:active,.dgo:active,.mgo:active{transform:scale(.97)}
+.sdel:active,.slab:active{transform:scale(.88)}
+.btn,.gbox,.chip,.srow,.card,.railbox,.sug,.mcard,.sdel,.slab,.dgo,.mgo{transition:transform .08s}
+/* 키보드로 옮길 때 지금 자리가 보이게(과제 22) */
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:8px}
+:root[data-theme="dark"] :focus-visible{outline-color:#9aa6ff}
+@media (prefers-reduced-motion:reduce){
+  .btn,.gbox,.chip,.srow,.card,.railbox,.sug,.mcard,.sdel,.slab,.dgo,.mgo{transition:none}
+  .btn:active,.gbox:active,.chip:active,.srow:active,.card:active,.railbox:active,.sug:active,
+  .mcard:active,.tabbar button:active,.mfilter:active,.dgo:active,.mgo:active{transform:none}
+  .spin{animation:none}
+}
 .sempty{background:var(--soft);border-radius:14px;padding:16px;font-size:0.8125rem;color:var(--sub);line-height:1.7}
 .sfoot{margin-top:18px;font-size:0.8125rem;color:var(--sub);line-height:1.7}
 .infoacts{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}

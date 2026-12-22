@@ -13,7 +13,7 @@ function pinHtml(g, i, now) {
   const label = g.list.length > 1 ? g.list.length : '';
   const name = g.list.length > 1 ? groupName(g.list) : g.list[0].n;   // 고른 핀에만 보이는 이름표
   const dist = g.m < 1000 ? `${Math.round(g.m)}m` : `${(g.m / 1000).toFixed(1)}km`;
-  return `<div class="mpin ${k.c}${open ? '' : ' shut'}${i === cardIdx ? ' on' : ''}" data-i="${i}">
+  return `<div class="mpin ${k.c}${open ? '' : ' shut'}${i === cardIdx ? ' on' : ''}" data-i="${i}" role="button" tabindex="0" aria-label="${esc(name)} ${dist}${g.list.length > 1 ? ` · ${g.list.length}곳` : ''}">
       <svg><use href="#i-toilet"/></svg>${label ? `<b>${label}</b>` : ''}
       <span class="lab">${esc(name)}<small>${dist}</small></span></div>`;
 }
@@ -45,7 +45,7 @@ async function openMap() {
   try {
     await kakaoReady();
   } catch (e) {
-    $('#mapcards').innerHTML = '<div class="mcard"><b>지도를 불러오지 못했어요</b><span>목록으로 보실 수 있습니다.</span></div>';
+    $('#mapcards').innerHTML = '<div class="mcard"><b>지도를 불러오지 못했어요</b><span>목록으로 보실 수 있어요.</span></div>';
     return;
   }
   const now = new Date(), base = S.base;
@@ -91,7 +91,7 @@ async function openMap() {
     const el = document.createElement('div');
     if (it.t === 'r') {
       // 역은 핀 모양·색을 달리해 **출처가 다르다는 것**을 지도에서도 알 수 있게 한다(6-27)
-      el.innerHTML = `<div class="mpin rail${i === cardIdx ? ' on' : ''}" data-i="${i}"><svg><use href="#i-train"/></svg>
+      el.innerHTML = `<div class="mpin rail${i === cardIdx ? ' on' : ''}" data-i="${i}" role="button" tabindex="0" aria-label="${esc(it.st.n)}역"><svg><use href="#i-train"/></svg>
           <span class="lab">${esc(it.st.n)}역<small>${it.m < 1000 ? `${Math.round(it.m)}m` : `${(it.m / 1000).toFixed(1)}km`}</small></span></div>`;
     } else {
       el.innerHTML = pinHtml(it.g, i, now);
@@ -117,7 +117,7 @@ async function openMap() {
     const dist = `걸어서 ${Math.max(1, Math.round(it.m / WALK))}분 · ${it.m < 1000 ? `${Math.round(it.m)}m` : `${(it.m / 1000).toFixed(1)}km`}`;
     if (it.t === 'r') {
       const st = it.st, s = railState(st, now), t0 = st.t[0] || {};
-      return `<div class="mcard rail" data-i="${i}">
+      return `<div class="mcard rail" data-i="${i}" role="button" tabindex="0">
           <div class="h"><b><span class="ln">${esc(lineLabel(st))}</span>${esc(st.n)}역</b><span class="d">${dist}</span></div>
           <div class="meta"><span class="badge"><svg class="ic"><use href="#i-train"/></svg>${esc(st.src)}</span>${s.html}</div>
           <div class="a">${esc(t0.f || '')}${t0.f ? ' · ' : ''}개찰구 ${t0.g ? '안' : '밖'}${t0.x ? ` · ${esc(t0.x)}번 출구` : ''}</div>
@@ -126,7 +126,7 @@ async function openMap() {
     }
     const g = it.g, r = g.list[0], k = KINDS[r.t] || KINDS[0], st = statePill(r, now);
     const name = g.list.length > 1 ? `${groupName(g.list)}` : r.n;
-    return `<div class="mcard" data-i="${i}">
+    return `<div class="mcard" data-i="${i}" role="button" tabindex="0">
         <div class="h"><b>${esc(name)}</b><span class="d">${dist}</span></div>
         <div class="meta"><span class="pill ${k.c}"><svg><use href="${k.i}"/></svg>${k.l}</span>${st.html}</div>
         <div class="a">${esc(shortAddr(r.a))}</div>

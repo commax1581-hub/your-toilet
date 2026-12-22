@@ -11,22 +11,22 @@ function longNotice(rec, st) {
   const n = [];
   if (rec.g === 'P') {
     n.push(rec.pc
-      ? ['시설 위치 기준', '공공데이터에 정확한 도로명·지번 주소가 없어 <b>시설 이름을 기준</b>으로 안내합니다. 시설 안 어디인지는 알 수 없어요. 도착하면 안내판·안내소를 확인하거나 시설 관계자에게 물어보세요.']
-      : ['이름으로 찾은 위치', '공공데이터에 정확한 주소가 없어 <b>시설 이름으로 찾은 위치</b>입니다. <b>실제 위치와 다를 수 있어요.</b> 도착하면 안내판·안내소를 확인하거나 시설 관계자에게 물어보세요.']);
+      ? ['시설 위치 기준', '공공데이터에 정확한 도로명·지번 주소가 없어 <b>시설 이름을 기준</b>으로 안내해요. 시설 안 어디인지는 알 수 없어요. 도착하면 안내판·안내소를 확인하거나 시설 관계자에게 물어보세요.']
+      : ['이름으로 찾은 위치', '공공데이터에 정확한 주소가 없어 <b>시설 이름으로 찾은 위치</b>이에요. <b>실제 위치와 다를 수 있어요.</b> 도착하면 안내판·안내소를 확인하거나 시설 관계자에게 물어보세요.']);
   } else if (rec.w === 'M') {
-    n.push(['산지에 있어요', '산·공원처럼 <b>넓은 곳</b>이라 지도의 점이 화장실 자리와 다를 수 있어요. 보통 주차장이나 입구 쪽에 있습니다.']);
+    n.push(['산지에 있어요', '산·공원처럼 <b>넓은 곳</b>이라 지도의 점이 화장실 자리와 다를 수 있어요. 보통 주차장이나 입구 쪽에 있어요.']);
   } else if (rec.w === 'W') {
-    n.push(['범위가 넓어요', '공원처럼 <b>넓은 곳</b>이라 지도의 점이 화장실 자리와 다를 수 있어요. 보통 주차장이나 입구 쪽에 있습니다. 안내판을 확인하세요.']);
+    n.push(['범위가 넓어요', '공원처럼 <b>넓은 곳</b>이라 지도의 점이 화장실 자리와 다를 수 있어요. 보통 주차장이나 입구 쪽에 있어요. 안내판을 확인하세요.']);
   }
-  if (rec.t === 3) n.push(['이동식 화장실', '행사·공사에 따라 <b>자리가 바뀔 수 있는</b> 이동식입니다.']);
+  if (rec.t === 3) n.push(['이동식 화장실', '행사·공사에 따라 <b>자리가 바뀔 수 있는</b> 이동식이에요.']);
   if (rec.gs) n.push(['주유소·충전소', '사무실 안쪽이나 건물 뒤편에 있을 수 있어요. <b>직원에게 물어보고</b> 이용하세요.']);
   if (rec.gt === 1) n.push(['개찰구 안', '지하철 <b>개찰구 안</b>에 있어 교통카드로 들어가야 이용할 수 있어요.']);
   else if (rec.gt === 0) n.push(['개찰구 밖', '지하철 <b>개찰구 밖</b>이라 표 없이 이용할 수 있어요.']);
-  if (rec.h.ir) n.push(['적힌 시각 기준', '공공데이터의 개방시간 코드는 <b>불규칙</b>인데 상세에 시각이 적혀 있어 그 시각으로 안내합니다. 실제 개방 시간은 달라질 수 있어요.']);
-  if (st.holi) n.push([st.holi + ' 확인', '관공서·사무실 건물은 ' + st.holi + '에 닫혀 있을 수 있어요. 공공데이터에 ' + st.holi + ' 시간이 따로 적혀 있지 않아 <b>확인이 필요합니다.</b>']);
-  else if (st.k === 'unknown') n.push(['시간 확인 필요', '공공데이터에 여는 시간이 "근무시간"처럼 적혀 있어 지금 열려 있는지 알 수 없어요. 관리기관에 전화로 확인할 수 있습니다.']);
-  if (rec.ni) n.push(['시설 정보 없음', '변기 수가 공공데이터에 적혀 있지 않습니다. <b>없다는 뜻은 아닙니다.</b>']);
-  else if (rec.fq) n.push(['여성 칸 표기 없음', '여성용 변기 수가 0으로 적혀 있어 <b>남녀 공용 한 칸</b>일 수 있습니다.']);
+  if (rec.h.ir) n.push(['적힌 시각 기준', '공공데이터의 개방시간 코드는 <b>불규칙</b>인데 상세에 시각이 적혀 있어 그 시각으로 안내해요. 실제 개방 시간은 달라질 수 있어요.']);
+  if (st.holi) n.push([st.holi + ' 확인', '관공서·사무실 건물은 ' + st.holi + '에 닫혀 있을 수 있어요. 공공데이터에 ' + st.holi + ' 시간이 따로 적혀 있지 않아 <b>확인이 필요해요.</b>']);
+  else if (st.k === 'unknown') n.push(['시간 확인 필요', '공공데이터에 여는 시간이 "근무시간"처럼 적혀 있어 지금 열려 있는지 알 수 없어요. 관리기관에 전화로 확인할 수 있어요.']);
+  if (rec.ni) n.push(['시설 정보 없음', '변기 수가 공공데이터에 적혀 있지 않아요. <b>없다는 뜻은 아닙니다.</b>']);
+  else if (rec.fq) n.push(['여성 칸 표기 없음', '여성용 변기 수가 0으로 적혀 있어 <b>남녀 공용 한 칸</b>일 수 있어요.']);
   return n.map((x) => `<div class="dnote"><b>${x[0]}</b>${x[1]}</div>`).join('');
 }
 
@@ -101,12 +101,12 @@ function openDetail(rec, m) {
       <div class="dsub"><b>걸어가는 길은 네이버</b>를 쓰세요.</div>
       <details class="dwhy"><summary>카카오맵은 왜 자동차로 열리나요?</summary>
         <div class="dsub">카카오맵 길찾기는 <b>자동차 경로로 열립니다</b> — 앱에서 도보로 바꿀 수 있지만 한 번 더 눌러야 합니다.
-        휴대폰에서 카카오맵 앱으로 열리면 목적지가 <b>좌표로 보일 수 있습니다</b>.${rec.p ? ' 아래 <b>카카오 장소</b>로 열면 이름 그대로 보입니다.' : ''}</div></details>
+        휴대폰에서 카카오맵 앱으로 열리면 목적지가 <b>좌표로 보일 수 있어요</b>.${rec.p ? ' 아래 <b>카카오 장소</b>로 열면 이름 그대로 보여요.' : ''}</div></details>
     </div>
     <div class="dsec"><h3>시설</h3>${facBig(rec)}</div>
     <div class="dsec"><h3>여는 시간</h3>
       <div class="dtime">${st.html}<div class="raw">공공데이터 표기 · <b>${esc(rec.ht || '적혀 있지 않음')}</b></div></div>
-      ${rec.h.ir ? '<div class="dsub">원본에 <b>‘불규칙’</b>으로 적혀 있어, 위 시각은 <b>적힌 시각 기준</b>입니다 — 실제로는 다를 수 있습니다.</div>' : ''}
+      ${rec.h.ir ? '<div class="dsub">원본에 <b>‘불규칙’</b>으로 적혀 있어, 위 시각은 <b>적힌 시각 기준</b>입니다 — 실제로는 다를 수 있어요.</div>' : ''}
     </div>
     <div class="dsec"><h3>지도에서 보기</h3>
       <div class="dbtns three">
@@ -115,27 +115,27 @@ function openDetail(rec, m) {
         <a class="btn ghost" href="${L.google}" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>구글 지도</a>
       </div>
       <details class="dwhy"><summary>지도마다 좀 다르게 보여요</summary>
-        <div class="dsub">구글 지도는 국내 장소 이름을 갖고 있지 않아 <b>좌표로 표시</b>됩니다(위치는 정확합니다).</div></details>
+        <div class="dsub">구글 지도는 국내 장소 이름을 갖고 있지 않아 <b>좌표로 표시</b>됩니다(위치는 정확해요).</div></details>
     </div>
     <div class="dsec"><h3>입구 확인 (로드뷰)</h3>
       <div class="dbtns">
         <a class="btn ghost" href="${L.roadview}" target="_blank" rel="noopener"><svg><use href="#i-eye"/></svg>카카오 로드뷰</a>
       </div>
       <details class="dwhy"><summary>왜 카카오 로드뷰만 있나요?</summary>
-        <div class="dsub">국내 로드뷰는 카카오가 가장 넓습니다. 네이버 거리뷰는 <b>좌표로 바로 여는 방법이 없고</b>(파노라마 고유 번호로만 열림), 구글 스트리트뷰는 <b>국내에 없는 곳이 많아</b>(검은 화면) 넣지 않았습니다.</div></details>
+        <div class="dsub">국내 로드뷰는 카카오가 가장 넓어요. 네이버 거리뷰는 <b>좌표로 바로 여는 방법이 없고</b>(파노라마 고유 번호로만 열림), 구글 스트리트뷰는 <b>국내에 없는 곳이 많아</b>(검은 화면) 넣지 않았어요.</div></details>
     </div>
     <div class="dsec"><h3>관리기관</h3>
       <div class="dorg"><b>${esc(rec.o || '표기 없음')}</b>
         ${tel ? `<a class="btn ghost" href="tel:${tel}"><svg><use href="#i-tel"/></svg>${esc(rec.tel)}</a>`
-          : '<span class="dsub">출처에 전화번호가 없습니다</span><span id="d-govtel"></span>'}</div>
-      <div class="dsub">지금 열려 있는지, 시설이 그대로인지는 <b>원천데이터 관리기관</b>이 가장 정확합니다.</div>
+          : '<span class="dsub">출처에 전화번호가 없어요</span><span id="d-govtel"></span>'}</div>
+      <div class="dsub">지금 열려 있는지, 시설이 그대로인지는 <b>관리기관</b>이 가장 정확해요.</div>
     </div>
     <div class="dsec"><h3>이 정보는</h3>
       <div class="dsub">출처 행정안전부 공중화장실정보(공공데이터포털) · 공공데이터 기준일 ${S.index.date}${rec.dy ? ` · 지자체가 적은 정보 기준 <b>${rec.dy}년</b>` : ''}
 ${rec.dy ? ' · ' : ''}번호 ${esc(rec.id)}${rec.ids ? ` · 합친 등록 ${rec.ids.length}건` : ''}
-        ${old ? '<br><b>정보가 오래됐습니다.</b> 지금과 다를 수 있어요.' : ''}</div>
+        ${old ? '<br><b>정보가 오래됐어요.</b> 지금과 다를 수 있어요.' : ''}</div>
       <div class="dfix"><b>정보가 틀렸나요?</b><br>${tel ? '① 위 관리기관에 전화 ② ' : '① '}<span id="d-gov">해당 시군구 홈페이지</span> ${tel ? '③' : '②'} <a href="https://www.data.go.kr/data/15155058/openapi.do" target="_blank" rel="noopener">공공데이터포털 오류 신고</a>
-        <div class="dsub">이 화장실의 <b>원천데이터 관리기관</b>은 위에 적힌 곳입니다. 틀린 내용은 그곳에 알려야 고쳐집니다.<br>공공데이터포털에서 신고하려면 <b>로그인이 필요합니다.</b></div></div>
+        <div class="dsub">이 화장실의 <b>관리기관</b>은 위에 적힌 곳이에요. 틀린 내용은 그곳에 알려야 고쳐져요.<br>공공데이터포털에서 신고하려면 <b>로그인이 필요해요.</b></div></div>
     </div>`;
   markDetail({ k: 't', n: rec.n, la: rec.la, lo: rec.lo, rec });
   $('#d-go').href = L.naverWalk;                 // 맨 아래 고정 길찾기(과제 7)

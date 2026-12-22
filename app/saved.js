@@ -72,12 +72,18 @@ function savedRow(it, i, where) {
       : `${esc(lineLabel(it.st))} · ${esc(it.st.src)}`)
     : it.k === 'p' ? esc(it.addr || '저장한 자리')
       : esc(shortAddr(it.rec.a));
-  return `<div class="srow${it.k === 'r' ? ' rail' : ''}${dead ? ' dead' : ''}" data-${where}="${i}" role="button" tabindex="0">
-      <svg class="sic"><use href="#${icon}"/></svg>
-      <div class="stx"><b>${esc(r.state === 'renamed' ? `${r.st.n}역` : it.n)}</b><span>${dead
-        ? (r.state === 'gone' ? '지금 자료에 이 역이 없어요 — 이름이 바뀌었는지 확인이 필요합니다'
-          : '이 자리에는 다른 시설이 들어왔어요 — 확인이 필요합니다') : sub}</span></div>${dead ? '' : dist}
-      <button class="sdel" data-del="${where}:${i}" aria-label="${esc(it.n)} 지우기"><svg><use href="#i-x"/></svg></button>
+  // 이름표(lab)가 있으면 그것을 크게, 원래 이름은 아래로(과제 18).
+  // **옆 자료도 그대로 돌아간다** — lab이 없으면 전과 같다.
+  const title = r.state === 'renamed' ? `${r.st.n}역` : (it.lab || it.n);
+  const sub2 = it.lab && it.lab !== it.n
+    ? `${esc(it.n)}${it.k === 'p' && it.addr ? ` · ${esc(shortAddr(it.addr))}` : ''}` : sub;
+  return `<div class="srow${it.k === 'r' ? ' rail' : ''}${dead ? ' dead' : ''}" data-${where}="${i}" role="button" tabindex="0" aria-label="${esc(title)}">
+      <svg class="sic" aria-hidden="true"><use href="#${icon}"/></svg>
+      <div class="stx"><b>${esc(title)}</b><span>${dead
+        ? (r.state === 'gone' ? '지금 자료에 이 역이 없어요 — 이름이 바뀜는지 확인이 필요해요'
+          : '이 자리에는 다른 시설이 들어왔어요 — 확인이 필요해요') : sub2}</span></div>${dead ? '' : dist}
+      ${where === 'fav' && it.k === 'p' ? `<button class="slab" data-lab="${i}" aria-label="${esc(title)} 이름 붙이기"><svg aria-hidden="true"><use href="#i-pen"/></svg></button>` : ''}
+      <button class="sdel" data-del="${where}:${i}" aria-label="${esc(title)} 지우기"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>`;
 }
 
@@ -109,7 +115,7 @@ function renderSaved() {
     <h3 class="ssec">저장한 화장실 ${spots.length ? `<span>${spots.length}</span>` : ''}</h3>
     ${spots.length ? spots.map((x) => savedRow(x, list.indexOf(x), 'fav')).join('')
       : '<div class="sempty">화장실 정보 화면에서 오른쪽 위 <b>저장</b>을 누르면 여기에 담깁니다.</div>'}
-    <div class="sfoot"><b>이 휴대폰 안에만 남습니다.</b> 서버로 보내지 않습니다.</div>
+    <div class="sfoot"><b>이 휴대폰 안에만 남아요.</b> 서버로 보내지 않아요.</div>
     ${list.length ? '<button class="btn ghost danger" id="b-clearfav"><svg><use href="#i-trash"/></svg>저장한 곳 모두 지우기</button>' : ''}`;
   bindSaved(body, 'fav', list);
   if ($('#b-savehere')) {
@@ -126,9 +132,9 @@ function renderRecent() {
   const body = $('#recent-body');
   body.innerHTML = list.length
     ? list.map((x, i) => savedRow(x, i, 'rec')).join('')
-      + `<div class="sfoot"><b>이 휴대폰 안에만 남습니다.</b> 서버로 보내지 않습니다.</div>
+      + `<div class="sfoot"><b>이 휴대폰 안에만 남아요.</b> 서버로 보내지 않아요.</div>
          <button class="btn ghost danger" id="b-clearrec"><svg><use href="#i-trash"/></svg>최근 본 곳 지우기</button>`
-    : '<div class="sempty">본 화장실과 찾은 자리가 여기에 <b>20개까지</b> 남습니다. 다시 찾을 때 주소를 또 치지 않아도 돼요.</div>';
+    : '<div class="sempty">본 화장실과 찾은 자리가 여기에 <b>20개까지</b> 남아요. 다시 찾을 때 주소를 또 치지 않아도 돼요.</div>';
   bindSaved(body, 'rec', list);
   if ($('#b-clearrec')) $('#b-clearrec').onclick = (e) => askClear(e.currentTarget, '최근 본 곳', () => { BOX.set('recent', []); renderRecent(); });
 }
@@ -147,11 +153,51 @@ function askClear(btn, what, run) {
   }, 4000);
 }
 
+/** 자리에 이름 붙이기 — 주소만 줄지어 있으면 어느 것이 집인지 급할 때 골라내기 어렵다(과제 18).
+    이름은 **덧붙이는 칸**이다 — 옆에 저장해 둔 것은 그대로 두고 `lab`만 더한다. */
+function openNameSheet(it) {
+  const body = $('#name-body');
+  const quick = ['집', '회사', '학교', '부모님 데'];
+  body.innerHTML = `<h2>이 자리를 무엇으로 부를까요?</h2>
+    <p class="nsub">${esc(it.n)}${it.addr ? ` · ${esc(shortAddr(it.addr))}` : ''}</p>
+    <div class="nquick">${quick.map((q) => `<button type="button" class="chip" data-q="${q}">${q}</button>`).join('')}</div>
+    <label class="nlab" for="name-in">직접 적기</label>
+    <input class="nin" id="name-in" type="text" maxlength="12" value="${esc(it.lab || '')}" placeholder="예) 집">
+    <button class="btn main" id="name-ok">저장</button>
+    ${it.lab ? '<button class="btn ghost" id="name-off">이름 지우기</button>' : ''}
+    <button class="btn ghost" data-close>닫기</button>`;
+  const inp = $('#name-in');
+  const save = (v) => {
+    const list = favs();
+    // key 가 없던 예전 자료도 찾는다 — 좌표로 한 번 더 본다
+    let at = list.findIndex((x) => x.key && x.key === it.key);
+    if (at < 0) at = list.findIndex((x) => x.k === it.k && x.la === it.la && x.lo === it.lo);
+    if (at >= 0) { if (v) list[at].lab = v; else delete list[at].lab; BOX.set('fav', list); }
+    $('#s-name').classList.remove('on');
+    renderSaved();
+  };
+  body.querySelectorAll('[data-q]').forEach((b) => (b.onclick = () => { inp.value = b.dataset.q; }));
+  $('#name-ok').onclick = () => save(inp.value.trim().slice(0, 12));
+  if ($('#name-off')) $('#name-off').onclick = () => save('');
+  body.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => $('#s-name').classList.remove('on')));
+  $('#s-name').querySelector('.dim').onclick = () => $('#s-name').classList.remove('on');
+  $('#s-name').classList.add('on');
+  setTimeout(() => inp.focus(), 80);
+}
+
 function bindSaved(body, where, list) {
-  body.querySelectorAll(`[data-${where}]`).forEach((el) => (el.onclick = (e) => {
-    if (e.target.closest('.sdel')) return;
-    const it = list[+el.dataset[where]];
-    if (it) openSaved(it);
+  body.querySelectorAll(`[data-${where}]`).forEach((el) => {
+    const open = (e) => {
+      if (e.target.closest('.sdel') || e.target.closest('.slab')) return;
+      const it = list[+el.dataset[where]];
+      if (it) openSaved(it);
+    };
+    el.onclick = open;   // 엔터·스페이스는 문서 한 군데서 받는다(app.js) — 여기 또 달면 두 번 눌린다
+  });
+  body.querySelectorAll('.slab').forEach((b) => (b.onclick = (e) => {
+    e.stopPropagation();
+    const it = list[+b.dataset.lab];
+    if (it) openNameSheet(it);
   }));
   body.querySelectorAll('.sdel').forEach((b) => (b.onclick = (e) => {
     e.stopPropagation();

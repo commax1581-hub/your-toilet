@@ -95,7 +95,7 @@ function installNudge() {
   MLS.set('instSnooze', String(Date.now() + 7 * 864e5));
   document.body.insertAdjacentHTML('beforeend', `<div class="instchip" role="dialog" aria-label="홈 화면에 추가">
       <svg class="ic"><use href="#i-toilet"/></svg>
-      <span><b>홈 화면에 두면 더 빨라요</b><small>아이콘을 눌러 바로 열 수 있습니다</small></span>
+      <span><b>홈 화면에 두면 더 빨라요</b><small>아이콘을 눌러 바로 열 수 있어요</small></span>
       <button class="go" id="instAdd">추가</button>
       <button class="x" id="instX" aria-label="닫기"><svg><use href="#i-x"/></svg></button>
     </div>`);

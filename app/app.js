@@ -26,7 +26,7 @@ const S = {                      // 화면 상태(저장하지 않음)
   radius: 500,
   query: null,                   // 검색으로 고른 장소 {name, la, lo}
   openOnly: true,                // 기본은 "지금 열림"만
-  f: { bell: 0, acc: 0, dp: 0, kid: 0, ft: '' },   // 안심·장애인·기저귀·어린이·시설 종류
+  f: { bell: 0, acc: 0, dp: 0, kid: 0, ft: '' },   // 비상벨·장애인·기저귀·어린이·시설 종류
   gate: 0,                       // 역 화장실 중 "개찰구 밖만"(표 없이 들어갈 수 있는 곳) — 밖이 80%다
   index: null,
   holidays: new Set(),
@@ -114,6 +114,14 @@ function foldInfo() {
   });
 }
 
+/* 창이 열려 있을 때 Esc로 닫는다 — 키보드만 쓰는 사람은 나갈 길이 없었다(과제 22) */
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const sh = document.querySelector('.sheet.on');
+  if (!sh) return;
+  if (sh.id === 's-filter') closeFilter(); else sh.classList.remove('on');
+});
+
 history.replaceState({ s: 'home' }, '');
 window.addEventListener('popstate', (e) => go((e.state && e.state.s) || 'home', true));
 document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go)));
@@ -121,6 +129,7 @@ document.querySelectorAll('[data-back]').forEach((b) => (b.onclick = () => histo
 /* 키보드로도 카드를 열 수 있게 — 누를 수 있는 것은 Enter·Space로도 눌려야 한다 */
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
+  if (e.defaultPrevented || e.repeat) return;      // 두 번 눌리면 켜고 끔 것이 제자리로 돌아온다(과제 22)
   const c = e.target.closest('[role="button"]');
   if (c) { e.preventDefault(); c.click(); }
 });
@@ -161,7 +170,8 @@ function markDetail(it) {
   S.cur = it;
   pushRecent(it);
   paintFav();
-  setTimeout(installNudge, 1200);                       // 한 곳을 본 뒤에 조용히 한 번만 권한다
+  // 홈 화면 안내는 **길찾기를 누른 뒤**에 떠운다(과제 25) — 급해서 들어온 사람에게
+  // 상세를 열자마자 권하면, 정작 가야 할 단추를 덮는다.
 }
 function paintFav() {
   const b = $('#b-fav');
@@ -175,7 +185,7 @@ $('#b-fav').onclick = () => { if (S.cur) { toggleFav(S.cur); paintFav(); } };
 $('#b-set').onclick = () => $('#s-set').classList.add('on');
 $('#b-set2').onclick = () => $('#s-set').classList.add('on');
 $('#b-pre').onclick = (e) => preloadArea(e.currentTarget);
-$('#b-clearall').onclick = (e) => { clearAllSaved(); e.currentTarget.textContent = '지웠습니다'; };
+$('#b-clearall').onclick = (e) => { clearAllSaved(); e.currentTarget.textContent = '지웠어요'; };
 document.querySelectorAll('#s-set [data-close]').forEach((b) => (b.onclick = () => $('#s-set').classList.remove('on')));
 $('#seg-theme').onclick = (e) => { const b = e.target.closest('button[data-v]'); if (b) { PREF.set('theme', b.dataset.v); applyPrefs(); } };
 $('#seg-size').onclick = (e) => { const b = e.target.closest('button[data-v]'); if (b) { PREF.set('size', b.dataset.v); applyPrefs(); if (S.screen === 'list') showList(); } };
@@ -347,7 +357,7 @@ async function openPin(mode, at) {
     await kakaoReady();
   } catch (e) {
     // 지도를 못 불러오면(키 도메인 미등록·네트워크) 좌표만으로 진행한다
-    $('#pin-warn').innerHTML = '<b>지도를 불러오지 못했어요</b><br>좌표만으로 가까운 곳을 찾습니다';
+    $('#pin-warn').innerHTML = '<b>지도를 불러오지 못했어요</b><br>좌표만으로 가까운 곳을 찾아요';
     $('#pin-warn').classList.add('on');
     $('#pin-addr').textContent = `${c.la.toFixed(5)}, ${c.lo.toFixed(5)} 근처`;
     $('#pin-sub').textContent = '지도 없이 진행';
@@ -554,7 +564,7 @@ async function doSearch(q, auto) {
   } catch (err) {
     // 전에는 '주소창이 localhost:8000인지 확인하세요'라고 적혀 있었다 — 만든 사람만 알아듣는 말(과제 14)
     box.innerHTML = `<div class="note"><b>지금은 장소 검색을 쓸 수 없어요</b><br>
-      인터넷이 약하거나 잠시 연결이 끈긴 것 같습니다. 잠시 뒤에 다시 찾아보세요.<br>
+      인터넷이 약하거나 잠시 연결이 끈긴 것 같아요. 잠시 뒤에 다시 찾아보세요.<br>
       <b>내 위치로</b> 찾는 것은 그대로 됩니다.</div>`;
     return;
   }
@@ -601,7 +611,7 @@ $('#q').addEventListener('compositionend', (e) => {            // 한글 한 글
 });
 
 /* ── 거르기(필터) ───────────────────────────
-   급할 때 필요한 조건만 남겼다: 안심(비상벨)·장애인·기저귀·어린이 + 시설 종류.
+   급할 때 필요한 조건만 남겼다: 비상벨·장애인·기저귀·어린이 + 시설 종류(‘안심’은 무엇인지 알 수 없어 바꿈, 과제 20).
    조건은 "있는 것만 남기기"다 — 데이터에 없다고 없는 것은 아니므로(ni) 조건을 켜면 표기가 있는 곳만 보인다. */
 const FTYPES = ['공원', '역', '터미널', '관공서', '공공시설', '주유소', '시장·상가', '주차장·쉼터', '문화·관광', '체육', '병원·복지', '산', '바다', '하천', '대학', '종교', '민간시설'];
 
@@ -638,7 +648,8 @@ const clearFilter = () => { S.f = { bell: 0, acc: 0, dp: 0, kid: 0, ft: '' }; S.
 const filterCount = () => (S.gate ? 1 : 0) + ['bell', 'acc', 'dp', 'kid'].filter((k) => S.f[k]).length + (S.f.ft ? 1 : 0);
 
 function chipRows() {
-  const c = (on, label, attr) => `<span class="chip${on ? ' on' : ''}" ${attr}>${label}</span>`;
+  // 칩은 <span>이라 **탭으로 갈 수가 없었고**, 읽어주기가 켜진 지금 상태를 알려 주지 못했다(과제 22)
+  const c = (on, label, attr) => `<span class="chip${on ? ' on' : ''}" role="button" tabindex="0" aria-pressed="${on ? 'true' : 'false'}" ${attr}>${label}</span>`;
   const n = filterCount();
   return `<div class="chips">${c(S.openOnly, '지금 열림', 'id="c-open"')}
       ${[...new Set([300, 500, 1000, S.radius])].sort((x, y) => x - y)
@@ -658,7 +669,7 @@ function openFilter() {
     ${filterCtx.rails ? `<div class="grp"><b>역 화장실</b>
       <div class="segs one">${seg(S.gate, '개찰구 밖만<span class="sm">표 없이 들어갈 수 있는 곳</span>', 'data-g="1"')}</div></div>` : ''}
     <div class="grp"><b>시설</b><div class="segs">
-      ${seg(S.f.bell, '안심', 'data-f="bell"')}${seg(S.f.acc, '장애인', 'data-f="acc"')}
+      ${seg(S.f.bell, '비상벨', 'data-f="bell"')}${seg(S.f.acc, '장애인', 'data-f="acc"')}
       ${seg(S.f.dp, '기저귀', 'data-f="dp"')}${seg(S.f.kid, '어린이', 'data-f="kid"')}</div></div>
     ${filterCtx.kinds.length ? `<div class="grp"><b>종류 — 둘레에 있는 것</b><div class="segs">
       ${seg(!S.f.ft, '모두', 'data-ft=""')}
@@ -801,8 +812,10 @@ function groupName(list) {
     p = p.slice(0, i);
   }
   p = p.replace(/[\s(\[{\-·]+$/, '');
-  if (p.length >= 3) return `${p} · ${list.length}곳`;
-  const two = names.slice(0, 2).join(' · ');
+  // 이름이 길면 카드 한 줄을 넘겨 ‘외 2곳’ 같은 중요한 꼬리가 잘렸다(과제 19).
+  const cut = (t, n) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
+  if (p.length >= 3) return `${cut(p, 16)} · ${list.length}곳`;
+  const two = names.slice(0, 2).map((x) => cut(x, 11)).join(' · ');
   return list.length > 2 ? `${two} 외 ${list.length - 2}곳` : two;
 }
 
@@ -899,11 +912,11 @@ async function showList(quiet) {
                백화점·마트 같은 <b>민간 건물</b>은 지자체에 신고된 곳만 공공데이터에 들어옵니다. 실제로는 있을 수 있으니 <b>안내 데스크에 물어보세요.</b>`
             : TRANSPORT.test(S.query.name)
               ? `<b>${esc(S.query.name)}은(는) 공공데이터에 없어요</b>
-                 역·터미널 화장실은 <b>철도 운영기관이 관리</b>해 지자체 공중화장실 목록에서 빠지는 일이 잦습니다.
+                 역·터미널 화장실은 <b>철도 운영기관이 관리</b>해 지자체 공중화장실 목록에서 빠지는 일이 잦아요.
                  <b>역 안에는 대개 화장실이 있으니</b> 역 안내도를 봐 주세요.`
               : `<b>'${esc(S.query.name)}' 이름으로 등록된 곳은 없어요</b>
-                 그 안에 있는 화장실이 <b>다른 이름으로</b> 등록돼 있을 수 있습니다 — 아래 목록을 봐 주세요.`}
-          ${near1 ? `<br>가장 가까운 곳은 <b>${near1.m < 1000 ? `${Math.round(near1.m)}m` : `${(near1.m / 1000).toFixed(1)}km`}</b> 앞입니다.` : ''}</div>`
+                 그 안에 있는 화장실이 <b>다른 이름으로</b> 등록돼 있을 수 있어요 — 아래 목록을 봐 주세요.`}
+          ${near1 ? `<br>가장 가까운 곳은 <b>${near1.m < 1000 ? `${Math.round(near1.m)}m` : `${(near1.m / 1000).toFixed(1)}km`}</b> 앞이에요.` : ''}</div>`
       : '');
   // 거르기 창이 보일 것 — 둘레에 **실제로 있는** 종류만 곳 수와 함께(과제 6)
   const kc = new Map();
@@ -924,7 +937,7 @@ async function showList(quiet) {
     ${chipRows()}`;
   const foot = `<div class="foot">출처 행정안전부 공중화장실정보 · 기준일 ${idx.date}
     ${S.railsNear && RAIL && RAIL.date ? `<br>역 안 화장실 — 국가철도공단 ${RAIL.date['국가철도공단']} · 서울교통공사 ${RAIL.date['서울교통공사']}` : ''}<br>
-    실제와 다를 수 있습니다. 시설 상태·개방 시간은 <b>원천데이터 관리기관</b>에 확인해 주세요.<br>
+    실제와 다를 수 있어요. 시설 상태·개방 시간은 <b>관리기관</b>에 확인해 주세요.<br>
     <a href="https://www.data.go.kr/data/15155058/openapi.do" target="_blank" rel="noopener">공공데이터 오류 신고</a>(로그인 필요)
     · <button class="linklike" data-go2="info">알아보기</button></div>`;
 
@@ -933,7 +946,7 @@ async function showList(quiet) {
     const all = inR(S.radius, false).length;
     body.innerHTML = head + hitHtml + `<div class="empty"><svg><use href="#i-pin"/></svg>
         <b>${rLabel(S.radius)} 안에 ${S.openOnly ? '지금 열린 곳이' : '화장실이'} 없어요</b>
-        <div class="sub">${wider ? `${rLabel(wider)} 안에 ${inR(wider, S.openOnly).length}곳` : '가까운 곳에 등록된 화장실이 없습니다'}${S.openOnly && all ? ` · 닫힘·시간 확인 ${all - shown.length}곳` : ''}</div>
+        <div class="sub">${wider ? `${rLabel(wider)} 안에 ${inR(wider, S.openOnly).length}곳` : '가까운 곳에 등록된 화장실이 없어요'}${S.openOnly && all ? ` · 닫힘·시간 확인 ${all - shown.length}곳` : ''}</div>
       </div>
       ${wider ? `<button class="btn main" id="b-wide">${rLabel(wider)}까지 넓혀 보기</button>` : ''}
       ${filterOn() ? `<button class="btn ghost" style="margin-top:8px" id="b-clear2">거르기 끄면 ${inR(S.radius, S.openOnly, true).length}곳</button>` : ''}

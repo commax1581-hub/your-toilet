@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4338ca">
 <title>너의 화장실은. — 가장 가까운 공중·개방화장실</title>
-<meta name="description" content="지금 위치에서 가장 가까운 공중·개방화장실을 찾습니다. 출처: 행정안전부 공중화장실정보(공공데이터포털).">
+<meta name="description" content="지금 위치에서 가장 가까운 공중·개방화장실을 찾아요. 출처: 행정안전부 공중화장실정보(공공데이터포털).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
 <!-- 홈 화면에 추가했을 때 아이콘 아래 뜨는 이름. 아이폰은 매니페스트의 short_name 대신 이 태그를 본다 -->
 <meta name="apple-mobile-web-app-title" content="너의 화장실">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=978795ef">
+<link rel="stylesheet" href="style.css?v=039f6470">
 <script>
   /* 저장된 보기 설정을 그리기 전에 입힌다(깜빡임 방지). 기기 설정을 따르는 것이 기본. */
   try {
@@ -64,6 +64,7 @@
   <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 4l-9 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 4h4M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 11v6M14 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
@@ -187,20 +188,20 @@
         <button class="btn ghost" id="b-set2"><svg><use href="#i-gear"/></svg>보기 설정 — 어둡게 · 글씨 크기</button>
         <button class="btn ghost" id="b-inst"><svg><use href="#i-phone"/></svg>홈 화면에 앱 아이콘 추가</button>
         <button class="btn ghost" id="b-pre"><svg><use href="#i-down"/></svg>미리 받아 두기 (오프라인)</button>
-        <div class="dsub"><b>지하에서는 인터넷이 잘 안 됩니다.</b> 지금 보고 있는 둘레를 미리 받아 두면 신호가 없어도 목록이 열립니다(지도는 카카오 서버라 저장할 수 없습니다).</div>
+        <div class="dsub"><b>지하에서는 인터넷이 잘 안 됩니다.</b> 지금 보고 있는 둘레를 미리 받아 두면 신호가 없어도 목록이 열립니다(지도는 카카오 서버라 저장할 수 없어요).</div>
       </div>
       <h2 class="isec">읽을거리</h2>
       <h3>이 앱은</h3>
       <p>지금 있는 자리에서 <b>가장 가까운 화장실</b>을 찾아 줍니다. 공공데이터포털에 공개된 자료 <b>둘</b>을 씁니다 —
       행정안전부 <b>공중화장실정보</b>(지자체가 관리)와 <b>역 안 화장실</b> 자료(철도 운영기관이 관리). 비영리 개인 제작이며 공식 서비스가 아닙니다.</p>
 
-      <h3>원천데이터 관리기관</h3>
-      <p>이 앱은 자료를 <b>만들지 않고 보여 주기만</b> 합니다. 내용을 고칠 수 있는 곳은 <b>원천데이터 관리기관</b>입니다.</p>
+      <h3>관리기관</h3>
+      <p>이 앱은 자료를 <b>만들지 않고 보여 주기만</b> 해요. 내용을 고칠 수 있는 곳은 <b>관리기관</b>이에요 — 공공데이터에서 부르는 정식 이름은 <b>원천데이터 관리기관</b>이에요.</p>
       <table>
-        <tr><td><b>공중·개방화장실</b></td><td><b>지자체</b>(시·군·구) — 상세 화면에 관리기관과 전화가 있습니다</td></tr>
+        <tr><td><b>공중·개방화장실</b></td><td><b>지자체</b>(시·군·구) — 상세 화면에 관리기관과 전화가 있어요</td></tr>
         <tr><td><b>역 안 화장실</b></td><td><b>철도 운영기관</b> — 국가철도공단·서울교통공사</td></tr>
       </table>
-      <p>그래서 <b>두 자료의 값을 섞지 않습니다.</b> 섞으면 정보가 틀렸을 때 <b>어느 기관에 알려야 하는지</b> 알 수 없기 때문입니다.</p>
+      <p>그래서 <b>두 자료의 값을 섞지 않아요.</b> 섞으면 정보가 틀렸을 때 <b>어느 기관에 알려야 하는지</b> 알 수 없기 때문이에요.</p>
 
       <h3>무엇을 보여 주나</h3>
       <table>
@@ -209,7 +210,7 @@
         <tr><td><span class="pill opn"><svg><use href="#i-opendoor"/></svg>간이</span></td><td>공원·행사장의 간이 화장실</td></tr>
         <tr><td><span class="pill opn"><svg><use href="#i-opendoor"/></svg>이동식</span></td><td>자리가 바뀔 수 있는 이동식</td></tr>
       </table>
-      <p class="dim"><b>보여 주지 않는 것</b> — 미개방으로 적힌 곳, 학교·유치원·어린이집, 위치를 믿을 수 없는 곳(동·리 중심점만 있거나 좌표를 못 찾은 곳). <b>급할 때 못 찾는 것이 가장 나쁘다</b>고 보아 숨겼습니다.</p>
+      <p class="dim"><b>보여 주지 않는 것</b> — 미개방으로 적힌 곳, 학교·유치원·어린이집, 위치를 믿을 수 없는 곳(동·리 중심점만 있거나 좌표를 못 찾은 곳). <b>급할 때 못 찾는 것이 가장 나쁘다</b>고 보아 숨겼어요.</p>
 
       <h3>그림 뜻</h3>
       <div class="legend">
@@ -221,7 +222,7 @@
         <span><svg style="color:var(--open)"><use href="#i-bell"/></svg>비상벨</span>
         <span><svg style="color:var(--acc)"><use href="#i-cctv"/></svg>입구 CCTV</span>
       </div>
-      <p class="dim">숫자는 변기 수입니다. 흐린 그림은 <b>공공데이터에 적혀 있지 않다</b>는 뜻이지 없다는 뜻이 아닙니다. 여성 칸이 <b>?</b>면 남녀 공용 한 칸일 수 있습니다.</p>
+      <p class="dim">숫자는 변기 수예요. 흐린 그림은 <b>공공데이터에 적혀 있지 않다</b>는 뜻이지 없다는 뜻이 아닙니다. 여성 칸이 <b>?</b>면 남녀 공용 한 칸일 수 있어요.</p>
 
       <h3>시간 표시</h3>
       <table>
@@ -229,40 +230,40 @@
         <tr><td><span class="st open">22시까지</span></td><td>그 시각에 닫힘</td></tr>
         <tr><td><span class="st soon">곧 닫힘</span></td><td>30분 안에 닫힘</td></tr>
         <tr><td><span class="st ask">시간 확인</span></td><td>"근무시간"처럼 적혀 있어 지금 열렸는지 알 수 없음</td></tr>
-        <tr><td><span class="st ask">공휴일 확인</span></td><td>관공서·사무실은 공휴일·주말에 닫혀 있을 수 있음(원본에 공휴일 표기가 거의 없습니다)</td></tr>
+        <tr><td><span class="st ask">공휴일 확인</span></td><td>관공서·사무실은 공휴일·주말에 닫혀 있을 수 있음(원본에 공휴일 표기가 거의 없어요)</td></tr>
       </table>
 
       <h3>위치 정확도</h3>
       <table>
-        <tr><td>표시 없음</td><td>주소로 <b>건물·번지</b>를 찾은 곳 — 가장 믿을 만합니다</td></tr>
-        <tr><td><span class="acc2 lv3"><svg><use href="#i-build"/></svg>시설 위치</span></td><td>주소가 부실해 <b>시설 이름</b>으로 찾은 곳(두 지도에서 일치). 시설 안 어디인지는 알 수 없습니다</td></tr>
-        <tr><td><span class="acc2 lv4"><svg><use href="#i-q"/></svg>추정</span></td><td>한 곳에서만 찾은 위치 — <b>실제와 다를 수 있습니다</b></td></tr>
+        <tr><td>표시 없음</td><td>주소로 <b>건물·번지</b>를 찾은 곳 — 가장 믿을 만해요</td></tr>
+        <tr><td><span class="acc2 lv3"><svg><use href="#i-build"/></svg>시설 위치</span></td><td>주소가 부실해 <b>시설 이름</b>으로 찾은 곳(두 지도에서 일치). 시설 안 어디인지는 알 수 없어요</td></tr>
+        <tr><td><span class="acc2 lv4"><svg><use href="#i-q"/></svg>추정</span></td><td>한 곳에서만 찾은 위치 — <b>실제와 다를 수 있어요</b></td></tr>
       </table>
 
       <h3>데이터의 한계</h3>
       <ul>
-        <li><b>역 안 화장실은 따로 보여 드립니다.</b> 역 화장실은 지자체가 아니라 <b>운영기관</b>(국가철도공단·서울교통공사)이 관리해 지자체 목록에서 빠지는 일이 잦습니다.
-          그래서 운영기관이 공개한 자료를 <b>연한 청록 상자</b>에 따로 담았습니다 — <b>역 833곳</b>의 층·개찰구 안팎·출구·자세한 위치입니다.
-          두 자료를 <b>섞지 않습니다.</b> 값을 섞으면 정보가 틀렸을 때 <b>누구에게 알려야 하는지</b> 알 수 없기 때문입니다.</li>
-        <li><b>역 자료에 없는 것.</b> 국가철도공단 자료에는 <b>여는 시간과 변기 수가 아예 없습니다</b>(칸 자체가 없습니다). 그래서 "보통 첫차~막차"로만 안내합니다 — 없다는 뜻이 아닙니다.
-          <b>대전·광주 도시철도</b>는 아직 넣지 못했습니다.</li>
-        <li><b>백화점·마트 같은 민간 건물</b>은 신고된 곳만 들어옵니다. 실제로는 있어도 목록에 없을 수 있습니다.</li>
-        <li><b>정보가 오래된 곳</b>이 있습니다. 관리기관이 적은 기준 연도를 상세에서 보여 줍니다.</li>
-        <li>구글 지도는 국내에서 <b>도보 길찾기</b>를 제공하지 않고 장소 이름도 없어 좌표로 열립니다. 네이버 거리뷰는 링크로 바로 열 수 없습니다.</li>
+        <li><b>역 안 화장실은 따로 보여 드립니다.</b> 역 화장실은 지자체가 아니라 <b>운영기관</b>(국가철도공단·서울교통공사)이 관리해 지자체 목록에서 빠지는 일이 잦아요.
+          그래서 운영기관이 공개한 자료를 <b>연한 청록 상자</b>에 따로 담았어요 — <b>역 833곳</b>의 층·개찰구 안팎·출구·자세한 위치예요.
+          두 자료를 <b>섞지 않아요.</b> 값을 섞으면 정보가 틀렸을 때 <b>누구에게 알려야 하는지</b> 알 수 없기 때문이에요.</li>
+        <li><b>역 자료에 없는 것.</b> 국가철도공단 자료에는 <b>여는 시간과 변기 수가 아예 없어요</b>(칸 자체가 없어요). 그래서 "보통 첫차~막차"로만 안내해요 — 없다는 뜻이 아닙니다.
+          <b>대전·광주 도시철도</b>는 아직 넣지 못했어요.</li>
+        <li><b>백화점·마트 같은 민간 건물</b>은 신고된 곳만 들어옵니다. 실제로는 있어도 목록에 없을 수 있어요.</li>
+        <li><b>정보가 오래된 곳</b>이 있어요. 관리기관이 적은 기준 연도를 상세에서 보여 줍니다.</li>
+        <li>구글 지도는 국내에서 <b>도보 길찾기</b>를 제공하지 않고 장소 이름도 없어 좌표로 열립니다. 네이버 거리뷰는 링크로 바로 열 수 없어요.</li>
       </ul>
 
       <h3>위치와 개인정보</h3>
-      <p>지금 위치는 <b>저장하지도, 모으지도 않습니다.</b> 다만 지도를 그리고 주소를 보여 주는 동안에는 <b>카카오에 전달됩니다</b>(지도 서비스라 그렇습니다).
-      <b>저장한 곳·최근 본 곳</b>과 보기 설정은 <b>이 휴대폰 안에만</b> 남습니다 — 서버로 보내지 않으며, 각 화면에서 <b>한 번에 지울 수 있습니다.</b>
+      <p>지금 위치는 <b>저장하지도, 모으지도 않아요.</b> 다만 지도를 그리고 주소를 보여 주는 동안에는 <b>카카오에 전달됩니다</b>(지도 서비스라 그래요).
+      <b>저장한 곳·최근 본 곳</b>과 보기 설정은 <b>이 휴대폰 안에만</b> 남아요 — 서버로 보내지 않으며, 각 화면에서 <b>한 번에 지울 수 있어요.</b>
       <button class="linklike" id="b-clearall">저장한 곳·최근 본 곳 모두 지우기</button></p>
 
       <h3>정보가 틀렸다면</h3>
-      <p>원본은 <b>각 원천데이터 관리기관</b>이 관리합니다. 상세 화면 아래의 <b>관리기관 전화</b>·<b>시군구 홈페이지</b>·<b>공공데이터포털 오류 신고</b>로 알려 주시면 고쳐집니다.
-      역 안 화장실은 지자체가 아니라 <b>철도 운영기관</b>에 알려야 고쳐집니다.</p>
+      <p>원본은 <b>각 관리기관</b>이 관리해요. 상세 화면 아래의 <b>관리기관 전화</b>·<b>시군구 홈페이지</b>·<b>공공데이터포털 오류 신고</b>로 알려 주시면 고쳐져요.
+      역 안 화장실은 지자체가 아니라 <b>철도 운영기관</b>에 알려야 고쳐져요.</p>
 
       <p class="dim">출처 행정안전부 공중화장실정보 · 국가철도공단 역사 화장실 · 서울교통공사 역사공중화장실정보(모두 공공데이터포털)<br>
-      배경 그림은 AI로 만들었습니다 · 지도 카카오맵<br>
-      실제와 다를 수 있습니다. 시설 상태·개방 시간은 관리기관에 확인해 주세요.</p>
+      배경 그림은 AI로 만들었어요 · 지도 카카오맵<br>
+      실제와 다를 수 있어요. 시설 상태·개방 시간은 관리기관에 확인해 주세요.</p>
     </div>
   </section>
 
@@ -270,7 +271,7 @@
   <section class="screen" id="s-saved">
     <div class="bar">
       <button class="back" data-back aria-label="뒤로"><svg><use href="#i-back"/></svg></button>
-      <div class="grow"><div class="t">저장한 곳</div><div class="s">이 휴대폰 안에만 남습니다</div></div>
+      <div class="grow"><div class="t">저장한 곳</div><div class="s">이 휴대폰 안에만 남아요</div></div>
       <button class="home" data-go="home"><svg><use href="#i-home"/></svg><span>처음</span></button>
     </div>
     <div class="body saved" id="saved-body"></div>
@@ -307,14 +308,20 @@
     </div>
   </div>
 
+  <!-- 저장한 자리에 집·회사 같은 이름 붙이기(과제 18) -->
+  <div class="sheet" id="s-name" role="dialog" aria-modal="true" aria-label="자리 이름 붙이기">
+    <div class="dim" data-close></div>
+    <div class="panel" id="name-body"></div>
+  </div>
+
   <!-- 겹친 핀을 눌렀을 때 — 그 자리의 화장실을 모두 보여 고르게(과제 9) -->
-  <div class="sheet" id="s-pick">
+  <div class="sheet" id="s-pick" role="dialog" aria-modal="true" aria-label="이 자리의 화장실 고르기">
     <div class="dim" data-close></div>
     <div class="panel" id="pick-body"></div>
   </div>
 
   <!-- 거르기 — 목록 위를 한 줄로 줄이고 나머지는 여기로(과제 6) -->
-  <div class="sheet" id="s-filter">
+  <div class="sheet" id="s-filter" role="dialog" aria-modal="true" aria-label="거르기">
     <div class="dim" data-close></div>
     <div class="panel" id="filter-body"></div>
   </div>
@@ -350,12 +357,12 @@
      카카오맵 무료 쿼터는 **계정당 한 앱**에만 주어진다(먼저 활성화한 앱). 앱을 나누면 두 번째 앱은
      유료가 되어 카드 연결을 요구한다 → 나누지 않는다. 도메인은 그 앱의 JS 키에 함께 등록한다. -->
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=6516210bcdd3c0a50b562ea3dedda4a3&libraries=services&autoload=false" onerror="window.__kakaoFail=true"></script>
-<script src="hours.js?v=f8a06c08"></script>
-<script src="mobile.js?v=c5f172e8"></script>
-<script src="saved.js?v=b486b93b"></script>
-<script src="rail.js?v=8e9019f3"></script>
-<script src="app.js?v=548bb83b"></script>
-<script src="detail.js?v=7b787522"></script>
-<script src="mapview.js?v=722d8712"></script>
+<script src="hours.js?v=b805df21"></script>
+<script src="mobile.js?v=2459e100"></script>
+<script src="saved.js?v=848f5bf8"></script>
+<script src="rail.js?v=9ce5e0d8"></script>
+<script src="app.js?v=7145a87c"></script>
+<script src="detail.js?v=19ea436f"></script>
+<script src="mapview.js?v=01dffb5b"></script>
 </body>
 </html>
