@@ -152,7 +152,7 @@ function openRailDetail(st, m) {
       <div class="dsub">출처 <b>${esc(st.src)}</b>(공공데이터포털) · 기준일 ${(RAIL.date || {})[st.src] || ''}${t0.ry ? ` · 리모델링 ${esc(t0.ry)}년` : ''}<br>
         지자체 공중화장실 데이터와 <b>합치지 않고 따로</b> 보여 줍니다. 두 출처의 값을 섞으면, 틀렸을 때 <b>누구에게 알려야 할지</b> 알 수 없기 때문입니다.</div>
       <div class="dfix"><b>정보가 틀렸나요?</b><br>① <b>${esc(st.op)}</b>(원천데이터 관리기관)에 알리기 ② <a href="${srcData(st.src)}" target="_blank" rel="noopener">공공데이터포털 오류 신고</a>
-        <div class="dsub">역 화장실의 <b>원천데이터 관리기관</b>은 철도 운영기관입니다 — 지자체에 알리면 고쳐지지 않습니다.</div></div>
+        <div class="dsub">역 화장실의 <b>원천데이터 관리기관</b>은 철도 운영기관입니다 — 지자체에 알리면 고쳐지지 않습니다.<br>공공데이터포털에서 신고하려면 <b>로그인이 필요합니다.</b></div></div>
     </div>`;
   markDetail({ k: 'r', n: `${st.n}역`, la: st.la, lo: st.lo, st });
   go('detail');

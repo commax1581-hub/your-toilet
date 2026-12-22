@@ -815,7 +815,7 @@ async function showList(quiet) {
   const foot = `<div class="foot">출처 행정안전부 공중화장실정보 · 기준일 ${idx.date}
     ${S.railsNear && RAIL && RAIL.date ? `<br>역 안 화장실 — 국가철도공단 ${RAIL.date['국가철도공단']} · 서울교통공사 ${RAIL.date['서울교통공사']}` : ''}<br>
     실제와 다를 수 있습니다. 시설 상태·개방 시간은 <b>원천데이터 관리기관</b>에 확인해 주세요.<br>
-    <a href="https://www.data.go.kr/data/15155058/openapi.do" target="_blank" rel="noopener">공공데이터 오류 신고</a>
+    <a href="https://www.data.go.kr/data/15155058/openapi.do" target="_blank" rel="noopener">공공데이터 오류 신고</a>(로그인 필요)
     · <button class="linklike" data-go2="info">알아보기</button></div>`;
 
   if (!shown.length && !rails.length) {
