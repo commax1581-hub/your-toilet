@@ -14,7 +14,7 @@
 <!-- 홈 화면에 추가했을 때 아이콘 아래 뜨는 이름. 아이폰은 매니페스트의 short_name 대신 이 태그를 본다 -->
 <meta name="apple-mobile-web-app-title" content="너의 화장실">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=efb66a2b">
+<link rel="stylesheet" href="style.css?v=978795ef">
 <script>
   /* 저장된 보기 설정을 그리기 전에 입힌다(깜빡임 방지). 기기 설정을 따르는 것이 기본. */
   try {
@@ -170,6 +170,8 @@
       <button class="home" data-go="home"><svg><use href="#i-home"/></svg><span>처음</span></button>
     </div>
     <div class="body" id="detail-body"></div>
+    <!-- 길찾기는 항상 손 닿는 곳에 — 상세를 끝까지 굴리지 않아도 된다(과제 7) -->
+    <a class="dgo" id="d-go" target="_blank" rel="noopener"><svg><use href="#i-walk"/></svg>걸어서 길찾기</a>
   </section>
 
   <!-- ⑧ 알아보기 -->
@@ -180,12 +182,14 @@
       <button class="home" data-go="home"><svg><use href="#i-home"/></svg><span>처음</span></button>
     </div>
     <div class="body info">
+      <h2 class="isec">설정</h2>
       <div class="infoacts">
         <button class="btn ghost" id="b-set2"><svg><use href="#i-gear"/></svg>보기 설정 — 어둡게 · 글씨 크기</button>
         <button class="btn ghost" id="b-inst"><svg><use href="#i-phone"/></svg>홈 화면에 앱 아이콘 추가</button>
         <button class="btn ghost" id="b-pre"><svg><use href="#i-down"/></svg>미리 받아 두기 (오프라인)</button>
         <div class="dsub"><b>지하에서는 인터넷이 잘 안 됩니다.</b> 지금 보고 있는 둘레를 미리 받아 두면 신호가 없어도 목록이 열립니다(지도는 카카오 서버라 저장할 수 없습니다).</div>
       </div>
+      <h2 class="isec">읽을거리</h2>
       <h3>이 앱은</h3>
       <p>지금 있는 자리에서 <b>가장 가까운 화장실</b>을 찾아 줍니다. 공공데이터포털에 공개된 자료 <b>둘</b>을 씁니다 —
       행정안전부 <b>공중화장실정보</b>(지자체가 관리)와 <b>역 안 화장실</b> 자료(철도 운영기관이 관리). 비영리 개인 제작이며 공식 서비스가 아닙니다.</p>
@@ -303,6 +307,18 @@
     </div>
   </div>
 
+  <!-- 겹친 핀을 눌렀을 때 — 그 자리의 화장실을 모두 보여 고르게(과제 9) -->
+  <div class="sheet" id="s-pick">
+    <div class="dim" data-close></div>
+    <div class="panel" id="pick-body"></div>
+  </div>
+
+  <!-- 거르기 — 목록 위를 한 줄로 줄이고 나머지는 여기로(과제 6) -->
+  <div class="sheet" id="s-filter">
+    <div class="dim" data-close></div>
+    <div class="panel" id="filter-body"></div>
+  </div>
+
   <!-- 보기 설정 — 어두운 모드·글씨 크기 -->
   <div class="sheet" id="s-set">
     <div class="dim" data-close></div>
@@ -337,9 +353,9 @@
 <script src="hours.js?v=f8a06c08"></script>
 <script src="mobile.js?v=c5f172e8"></script>
 <script src="saved.js?v=b486b93b"></script>
-<script src="rail.js?v=7a0faa38"></script>
-<script src="app.js?v=cdffa782"></script>
-<script src="detail.js?v=bf43e572"></script>
-<script src="mapview.js?v=230fd83a"></script>
+<script src="rail.js?v=8e9019f3"></script>
+<script src="app.js?v=548bb83b"></script>
+<script src="detail.js?v=7b787522"></script>
+<script src="mapview.js?v=722d8712"></script>
 </body>
 </html>

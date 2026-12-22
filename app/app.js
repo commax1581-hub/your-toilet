@@ -58,13 +58,20 @@ function go(name, fromPop) {
   const same = S.screen === name;
   S.screen = name;
   document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('on', el.id === `s-${name}`));
+  // 다른 화면으로 옮길 때만 창을 닫는다 — 같은 화면을 다시 그릴 때까지 닫으면
+  // 보기 설정에서 글씨 크기를 가리킬 때마다 창이 닫힌다(T43).
+  if (!same) {
+    if ($('#s-filter').classList.contains('on')) closeFilter();
+    document.querySelectorAll('.sheet.on').forEach((el) => el.classList.remove('on'));
+  }
   if (name === 'pin' && map) setTimeout(() => map.relayout(), 0);
   if (name === 'pin') syncRadiusChips();
   if (name === 'home') homeFav();
   if (name === 'saved') renderSaved();
   if (name === 'recent') renderRecent();
   syncTabs(name);
-  if (name === 'search') setTimeout(() => $('#q').focus(), 60);
+  if (name === 'search') { if (!$('#q').value.trim()) searchHome(); setTimeout(() => $('#q').focus(), 60); }
+  if (name === 'info') foldInfo();
   if (!fromPop) {
     if (same) history.replaceState({ s: name }, '');
     else history.pushState({ s: name }, '');
@@ -78,6 +85,7 @@ function syncTabs(name) {
   bar.hidden = !TABBED[name];
   bar.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.tab === TABBED[name]));
   document.body.classList.toggle('hastab', !!TABBED[name]);
+  document.body.classList.toggle('hasdgo', name === 'detail');   // 고정 길찾기와 안 겹치게(과제 7)
 }
 $('#tabbar').onclick = async (e) => {
   const b = e.target.closest('button[data-tab]');
@@ -85,6 +93,26 @@ $('#tabbar').onclick = async (e) => {
   if (b.dataset.tab === 'near') return S.base ? showList() : go('home');
   go(b.dataset.tab);
 };
+
+/** 알아보기 — **제목만** 보이게 접는다(과제 16).
+    아홉 꼭지가 한 화면에 펼쳐져 있어 필요한 꼭지를 찾으려면 한참 굴려야 했다.
+    HTML은 그대로 두고 여기서 접는다 — 글은 그대로 남기고 보이는 꼴만 바꾼다. */
+function foldInfo() {
+  const body = document.querySelector('#s-info .info');
+  if (!body || body.dataset.folded) return;
+  body.dataset.folded = '1';
+  [...body.querySelectorAll('h3')].forEach((h) => {
+    const d = document.createElement('details');
+    d.className = 'acc';
+    const s = document.createElement('summary');
+    s.textContent = h.textContent;
+    d.appendChild(s);
+    h.parentNode.insertBefore(d, h);
+    let n = h.nextSibling;
+    h.remove();
+    while (n && !(n.nodeType === 1 && (n.tagName === 'H3' || n.tagName === 'H2'))) { const next = n.nextSibling; d.appendChild(n); n = next; }
+  });
+}
 
 history.replaceState({ s: 'home' }, '');
 window.addEventListener('popstate', (e) => go((e.state && e.state.s) || 'home', true));
@@ -169,6 +197,11 @@ function homeFav() {
 
 /** 첫 화면 안내 — retry가 참이면 '다시 시도' 단추를 함께 보인다(T48).
     길게 설명하는 대신 한 줄로 줄이고, 다시 누를 자리를 옆에 둔다. */
+/** 네이버 도보 길찾기 주소 — 상세·지도 카드가 같은 틀을 쓴다 */
+function naverWalkUrl(la, lo, name) {
+  return `https://map.naver.com/p/directions/-/${lo},${la},${encodeURIComponent(name)}/-/walk`;
+}
+
 function homeMsg(t, retry) {
   const el = $('#home-msg');
   el.innerHTML = t ? `<span>${t}</span>${retry ? '<button type="button" class="retry" id="b-retry">다시 시도</button>' : ''}` : '';
@@ -399,35 +432,67 @@ function pickPlace(p) {
 function railSug(q) {
   const key = nameCore(q);
   if (!RAIL || key.length < 2) return [];
-  return RAIL.s.filter((st) => nameCore(`${st.n}역`).includes(key)).slice(0, 3);
+  // 같은 역 이름은 **한 줄로** — 노선만 다른 항목이 세지리를 차지했다(과제 14).
+  // 다만 **이름만으로 묶지는 않는다** — 서울 시청과 부산 시청은 325km 떨어진 다른 역이다.
+  // 같은 이름이면서 **1.5km 안**에 있을 때만 같은 역으로 본다(매재 다른 13쌍 확인).
+  const hit = RAIL.s.filter((st) => nameCore(`${st.n}역`).includes(key));
+  const gs = [];
+  for (const st of hit) {
+    const g = gs.find((x) => x.st.n === st.n && distM(x.st.la, x.st.lo, st.la, st.lo) <= 1500);
+    if (g) g.all.push(st); else gs.push({ st, all: [st] });
+  }
+  return gs.slice(0, 3);
+}
+
+/** 검색 첫 화면 — 검색창만 있고 아래가 비어 있었다(과제 15).
+    저장한 자리와 최근 찾은 곳을 먼저 보여 주면 주소를 다시 치지 않아도 된다. */
+function searchHome() {
+  lastQuery = ''; ++searchJob;      // 비운 다음 같은 말을 다시 쳐도 찾게, 돌던 검색이 이 화면을 덮지 않게
+  const box = $('#sug');
+  const fav = (BOX.get('fav') || []).filter((x) => x.k === 'p').slice(0, 4);
+  const rec = (BOX.get('recent') || []).slice(0, 5);
+  if (!fav.length && !rec.length) { box.innerHTML = ''; return; }
+  const sub = (x) => (x.k === 'r' && x.st ? `${lineLabel(x.st)} · 역 안 화장실` : x.addr ? shortAddr(x.addr) : x.rec ? shortAddr(x.rec.a) : '');
+  const row = (x, kind, i) => `<button class="sug" data-${kind}="${i}"><b>${esc(x.n)}</b><span>${esc(sub(x))}</span></button>`;
+  box.innerHTML = (fav.length ? `<div class="sughead">자주 가는 자리</div>${fav.map((x, i) => row(x, 'sf', i)).join('')}` : '')
+    + (rec.length ? `<div class="sughead">최근 찾은 곳</div>${rec.map((x, i) => row(x, 'sr', i)).join('')}` : '');
+  box.querySelectorAll('[data-sf]').forEach((b) => (b.onclick = () => openSaved(fav[+b.dataset.sf])));
+  box.querySelectorAll('[data-sr]').forEach((b) => (b.onclick = () => openSaved(rec[+b.dataset.sr])));
 }
 
 function showSug(list, q) {
   const box = $('#sug');
   const rs = railSug(q);
-  const rsHtml = rs.map((st, i) => `<button class="sug rail" data-r="${i}">
-      <b><span class="ln">${esc(lineLabel(st))}</span>${esc(st.n)}역</b>
-      <span>${esc(st.op)} · 역 안 ${st.t.length}곳</span>
-      <span class="wc on"><svg class="ic"><use href="#i-train"/></svg>${esc(st.src)} 제공</span></button>`).join('');
+  const rsHtml = rs.map((g, i) => {
+    const st = g.st, n = g.all.reduce((k, x) => k + x.t.length, 0);
+    return `<button class="sug rail" data-r="${i}">
+      <b>${g.all.map((x) => `<span class="ln">${esc(lineLabel(x))}</span>`).join('')}${esc(st.n)}역</b>
+      <span>${esc(st.op)} · 역 안 ${n}곳${g.all.length > 1 ? ` · 노선 ${g.all.length}개` : ''}</span>
+      <span class="wc on"><svg class="ic"><use href="#i-train"/></svg>${esc(st.src)} 제공</span></button>`;
+  }).join('');
   if (!list.length) {
     box.innerHTML = rsHtml + `<div class="note"><b>'${esc(q)}'로 찾은 곳이 없어요</b><br>
       건물·역·공원 이름이나 <b>도로명 주소</b>로 찾아 보세요. 예) 서울역, 여의도 한강공원, 세종대로 110</div>`;
     bindRailSug(box, rs);
     return;
   }
-  box.innerHTML = rsHtml + list.map((p, i) => `<button class="sug" data-i="${i}"><b>${esc(p.name)}</b>
-    <span>${p.cat ? `${esc(p.cat)} · ` : ''}${esc(p.addr)}</span>
+  // 같은 주소는 한 줄로 — 한 건물 안 가게들이 화면을 채워 진짜 다른 곳이 밀렸다(과제 14)
+  const byAddr = new Map();
+  for (const p of list) { const k = p.addr || p.name; if (!byAddr.has(k)) byAddr.set(k, []); byAddr.get(k).push(p); }
+  const rows = [...byAddr.values()];
+  box.innerHTML = rsHtml + rows.map((g, i) => `<button class="sug" data-i="${i}"><b>${esc(g[0].name)}${g.length > 1 ? ` <span class="sumore">외 ${g.length - 1}곳</span>` : ''}</b>
+    <span>${g[0].cat ? `${esc(g[0].cat)} · ` : ''}${esc(g[0].addr)}</span>
     <span class="wc" id="wc-${i}">화장실 확인 중…</span></button>`).join('');
-  box.querySelectorAll('.sug[data-i]').forEach((b) => (b.onclick = () => pickPlace(list[+b.dataset.i])));
+  box.querySelectorAll('.sug[data-i]').forEach((b) => (b.onclick = () => pickPlace(rows[+b.dataset.i][0])));
   bindRailSug(box, rs);
-  markToilets(list);                                   // 결과를 먼저 띄우고, 화장실 정보는 뒤이어 채운다
+  markToilets(rows.map((g) => g[0]));                                   // 결과를 먼저 띄우고, 화장실 정보는 뒤이어 채운다
 }
 
 /** 업종 이름 — `가정,생활 > 백화점 > 롯데백화점`처럼 끝이 브랜드일 때가 많아 한 칸 앞(종류)을 쓴다 */
 /** 제안에서 역을 고르면 그 역을 기준점으로 잡고 상세까지 바로 연다 */
 function bindRailSug(box, rs) {
   box.querySelectorAll('.sug[data-r]').forEach((b) => (b.onclick = async () => {
-    const st = rs[+b.dataset.r];
+    const st = rs[+b.dataset.r].st;
     S.mode = 'other';
     S.base = { la: st.la, lo: st.lo, addr: `${lineLabel(st)} ${st.n}역`, name: `${st.n}역` };
     S.query = { name: `${st.n}역`, la: st.la, lo: st.lo };
@@ -463,7 +528,7 @@ async function markToilets(list) {
         el.innerHTML = `<svg class="ic"><use href="#i-wc"/></svg>${esc(mine[0].r.n)}${mine.length > 1 ? ` 외 ${mine.length - 1}곳` : ''}`;
       } else if (near.length) {
         el.className = 'wc near';
-        el.textContent = `이 시설에는 없음 · 가까운 곳 ${Math.round(near[0].m)}m (${near[0].r.n})`;
+        el.textContent = `가장 가까운 화장실 ${Math.round(near[0].m)}m · ${near[0].r.n}`;   // 없다는 말보다 갈 곳을 먼저(과제 14)
       } else {
         el.className = 'wc none';
         el.textContent = '200m 안에 등록된 화장실 없음';
@@ -476,6 +541,7 @@ async function doSearch(q, auto) {
   q = (q || '').trim();
   const box = $('#sug');
   if (q.length < 2) {                                          // 한 글자로는 결과가 너무 많다
+    if (!q) return searchHome();                               // 비우면 다시 첫 화면으로(과제 15)
     if (!auto) box.innerHTML = '<div class="note">두 글자 이상 넣어 주세요.</div>';
     return;
   }
@@ -486,8 +552,10 @@ async function doSearch(q, auto) {
   try {
     await kakaoReady();
   } catch (err) {
-    box.innerHTML = `<div class="note"><b>장소 검색을 쓸 수 없어요</b><br>지도 기능을 불러오지 못했습니다.
-      주소창이 <b>localhost:8000</b>인지, 인터넷이 연결돼 있는지 확인해 주세요.</div>`;
+    // 전에는 '주소창이 localhost:8000인지 확인하세요'라고 적혀 있었다 — 만든 사람만 알아듣는 말(과제 14)
+    box.innerHTML = `<div class="note"><b>지금은 장소 검색을 쓸 수 없어요</b><br>
+      인터넷이 약하거나 잠시 연결이 끈긴 것 같습니다. 잠시 뒤에 다시 찾아보세요.<br>
+      <b>내 위치로</b> 찾는 것은 그대로 됩니다.</div>`;
     return;
   }
   const done = (list) => { if (job === searchJob) showSug(list, q); };
@@ -565,16 +633,51 @@ function passRail(st, now) {
 }
 const clearFilter = () => { S.f = { bell: 0, acc: 0, dp: 0, kid: 0, ft: '' }; S.gate = 0; };
 
+/* 목록 위는 **한 줄**만 — 지금 열림 · 반경 · 거르기(과제 6).
+   전에는 네 줄까지 쌓여 급할 때 첫 카드가 화면 밖으로 밀렸다. 나머지는 거르기 창으로. */
+const filterCount = () => (S.gate ? 1 : 0) + ['bell', 'acc', 'dp', 'kid'].filter((k) => S.f[k]).length + (S.f.ft ? 1 : 0);
+
 function chipRows() {
   const c = (on, label, attr) => `<span class="chip${on ? ' on' : ''}" ${attr}>${label}</span>`;
+  const n = filterCount();
   return `<div class="chips">${c(S.openOnly, '지금 열림', 'id="c-open"')}
       ${[...new Set([300, 500, 1000, S.radius])].sort((x, y) => x - y)
-        .map((r) => c(S.radius === r, rLabel(r), `data-r="${r}"`)).join('')}</div>
-    ${S.railsNear ? `<div class="chips">${c(S.gate, '개찰구 밖만', 'id="c-gate"')}<span class="chiphint">표 없이 들어갈 수 있는 역 화장실</span></div>` : ''}
-    <div class="chips">${c(S.f.bell, '안심', 'data-f="bell"')}${c(S.f.acc, '장애인', 'data-f="acc"')}
-      ${c(S.f.dp, '기저귀', 'data-f="dp"')}${c(S.f.kid, '어린이', 'data-f="kid"')}
-      ${filterOn() ? '<span class="chip clear" id="c-clear">거르기 끄기</span>' : ''}</div>
-    <div class="chips">${c(!S.f.ft, '모든 종류', 'data-ft=""')}${FTYPES.map((t) => c(S.f.ft === t, t, `data-ft="${t}"`)).join('')}</div>`;
+        .map((r) => c(S.radius === r, rLabel(r), `data-r="${r}"`)).join('')}
+      ${c(n > 0, `거르기${n ? ` ${n}` : ''}`, 'id="c-more"')}</div>`;
+}
+
+/* 거르기 창 — 칩을 누를 때마다 목록을 다시 그리면 창이 깜빡인다.
+   창 안에서는 창만 다시 그리고, **닫을 때** 목록을 한 번 다시 그린다. */
+let filterCtx = { rails: false, kinds: [] };
+let filterDirty = false;
+
+function openFilter() {
+  const seg = (on, label, attr) => `<button class="${on ? 'on' : ''}" ${attr}>${label}</button>`;
+  const n = filterCount();
+  $('#filter-body').innerHTML = `<h2>거르기${n ? ` <span class="fnum">${n}</span>` : ''}</h2>
+    ${filterCtx.rails ? `<div class="grp"><b>역 화장실</b>
+      <div class="segs one">${seg(S.gate, '개찰구 밖만<span class="sm">표 없이 들어갈 수 있는 곳</span>', 'data-g="1"')}</div></div>` : ''}
+    <div class="grp"><b>시설</b><div class="segs">
+      ${seg(S.f.bell, '안심', 'data-f="bell"')}${seg(S.f.acc, '장애인', 'data-f="acc"')}
+      ${seg(S.f.dp, '기저귀', 'data-f="dp"')}${seg(S.f.kid, '어린이', 'data-f="kid"')}</div></div>
+    ${filterCtx.kinds.length ? `<div class="grp"><b>종류 — 둘레에 있는 것</b><div class="segs">
+      ${seg(!S.f.ft, '모두', 'data-ft=""')}
+      ${filterCtx.kinds.map(([t, k]) => seg(S.f.ft === t, `${esc(t)}<span class="sm">${k}곳</span>`, `data-ft="${esc(t)}"`)).join('')}</div></div>` : ''}
+    ${n ? '<button class="btn ghost" id="f-clear">거르기 모두 끄기</button>' : ''}
+    <button class="btn main" data-close>닫기</button>`;
+  const again = () => { filterDirty = true; openFilter(); };
+  const body = $('#filter-body');
+  body.querySelectorAll('[data-g]').forEach((b) => (b.onclick = () => { S.gate = S.gate ? 0 : 1; again(); }));
+  body.querySelectorAll('[data-f]').forEach((b) => (b.onclick = () => { S.f[b.dataset.f] = S.f[b.dataset.f] ? 0 : 1; again(); }));
+  body.querySelectorAll('[data-ft]').forEach((b) => (b.onclick = () => { S.f.ft = b.dataset.ft; again(); }));
+  if ($('#f-clear')) $('#f-clear').onclick = () => { clearFilter(); again(); };
+  body.querySelectorAll('[data-close]').forEach((b) => (b.onclick = closeFilter));
+  $('#s-filter').querySelector('.dim').onclick = closeFilter;   // 바깥을 눌러 닫아도 거른 값은 반영된다
+  $('#s-filter').classList.add('on');
+}
+function closeFilter() {
+  $('#s-filter').classList.remove('on');
+  if (filterDirty) { filterDirty = false; showList(true); }
 }
 
 /* ── 검색한 장소의 화장실 먼저 ─────────────
@@ -630,11 +733,11 @@ function cardState(rec, now) {
 function statePill(rec, now) {
   const s = cardState(rec, now);
   if (s.k === 'unknown') return { s, html: `<span class="st ask">${s.holi ? s.holi + ' 확인' : '시간 확인'}</span>` };
-  if (s.k === 'open' && s.always) return { s, html: '<span class="st open">상시</span>' };
+  if (s.k === 'open' && s.always) return { s, html: '<span class="st open">열림 · 상시</span>' };
   if (s.k === 'open') {
     const t = s.until, h24 = t.getHours() % 24;
     const lab = t.getMinutes() ? hhmm(t) : h24 === 0 ? '자정' : `${h24}시`;
-    return { s, html: `<span class="st open">${lab}까지</span>` };
+    return { s, html: `<span class="st open">열림 · ${lab}까지</span>` };
   }
   if (s.k === 'soon') return { s, html: `<span class="st soon">곧 닫힘 · ${hhmm(s.until)}</span>` };
   return { s, html: s.next ? `<span class="st shut">${hhmm(s.next)} 열림</span>` : '<span class="st shut">닫힘</span>' };
@@ -651,8 +754,8 @@ function accBadge(rec) {
 /** 카드 한 줄 안내(사례지식 2-13) */
 function notice(rec, st) {
   const n = [];
-  if (rec.h.ir) n.push("적힌 시각 기준(원본 표기 '불규칙') · <b>시간이 바뀔 수 있어요</b>");
-  if (st && st.holi) n.push(`${st.holi === '주말' ? '주말' : '오늘은 공휴일'} · <b>닫혀 있을 수 있어요</b>`);
+  if (rec.h.ir) n.push('<b>시간이 바뀔 수 있어요</b>');   // 까닭은 상세 '여는 시간'에 있다(과제 12)
+  if (st && st.holi) n.push(`${st.holi === '주말' ? '주말' : '공휴일'} · <b>닫혀 있을 수 있어요</b>`);
   if (rec.g === 'P') n.push(rec.pc ? '시설 위치 기준 · <b>입구·안내판 확인</b>' : '이름으로 찾은 위치 · <b>정확하지 않을 수 있어요</b>');
   else if (rec.w === 'M') n.push('산지에 있어요 · <b>주차장·입구 쪽</b>');
   else if (rec.w === 'W') n.push('범위가 넓어요 · <b>주차장·입구 쪽</b>');
@@ -680,9 +783,10 @@ function facRow(rec, more) {
     + (more || '') + '</div>';
 }
 
+/** 거리보다 **걷는 시간**이 먼저다 — 급할 때 재는 것은 m가 아니라 분이다(과제 11). */
 function distHtml(m) {
   const lab = m < 1000 ? `${Math.round(m)}m` : `${(m / 1000).toFixed(1)}km`;
-  return `<div class="dist">${lab}<small>${Math.max(1, Math.round(m / WALK))}분</small></div>`;
+  return `<div class="dist">걸어서 ${Math.max(1, Math.round(m / WALK))}분<small>${lab}</small></div>`;
 }
 
 /** 같은 좌표(같은 건물)에 쌓인 카드의 이름 —
@@ -801,6 +905,11 @@ async function showList(quiet) {
                  그 안에 있는 화장실이 <b>다른 이름으로</b> 등록돼 있을 수 있습니다 — 아래 목록을 봐 주세요.`}
           ${near1 ? `<br>가장 가까운 곳은 <b>${near1.m < 1000 ? `${Math.round(near1.m)}m` : `${(near1.m / 1000).toFixed(1)}km`}</b> 앞입니다.` : ''}</div>`
       : '');
+  // 거르기 창이 보일 것 — 둘레에 **실제로 있는** 종류만 곳 수와 함께(과제 6)
+  const kc = new Map();
+  for (const x of inR(S.radius, S.openOnly, true)) { const t = x.r.ft; if (t) kc.set(t, (kc.get(t) || 0) + 1); }
+  filterCtx = { rails: S.railsNear, kinds: FTYPES.filter((t) => kc.has(t)).map((t) => [t, kc.get(t)]) };
+
   const forMap = hits.concat(shown);                     // 지도는 "찾으신 곳"까지 한 덩어리로 본다
   const gmap = new Map();
   for (const x of forMap) {
@@ -870,11 +979,8 @@ async function showList(quiet) {
   body.querySelectorAll('[data-go2]').forEach((b) => (b.onclick = () => go(b.dataset.go2)));
   $('#b-change').onclick = () => go(S.mode === 'gps' ? 'pin' : 'pin');
   $('#c-open').onclick = () => { S.openOnly = !S.openOnly; showList(); };
-  if ($('#c-gate')) $('#c-gate').onclick = () => { S.gate = S.gate ? 0 : 1; showList(); };
+  if ($('#c-more')) $('#c-more').onclick = openFilter;
   body.querySelectorAll('.chip[data-r]').forEach((c) => (c.onclick = () => { S.radius = +c.dataset.r; showList(); }));   // 목록에서 바로 반경 바꾸기
-  body.querySelectorAll('.chip[data-f]').forEach((c) => (c.onclick = () => { S.f[c.dataset.f] = S.f[c.dataset.f] ? 0 : 1; showList(); }));
-  body.querySelectorAll('.chip[data-ft]').forEach((c) => (c.onclick = () => { S.f.ft = c.dataset.ft; showList(); }));
-  if ($('#c-clear')) $('#c-clear').onclick = () => { clearFilter(); showList(); };
   if ($('#b-clear2')) $('#b-clear2').onclick = () => { clearFilter(); showList(); };
   body.scrollTop = 0;
 }

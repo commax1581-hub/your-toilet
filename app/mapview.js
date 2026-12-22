@@ -18,6 +18,27 @@ function pinHtml(g, i, now) {
       <span class="lab">${esc(name)}<small>${dist}</small></span></div>`;
 }
 
+/** 겹친 핀 — 그 자리의 화장실을 **모두** 보여 고르게 한다(과제 9).
+    전에는 핀에 '3'이 떠도 카드를 누르면 **맨 앞 한 곳만** 열려, 나머지는 없는 것과 같았다. */
+function openPick(g, mm, now) {
+  const body = $('#pick-body');
+  body.innerHTML = `<h2>이 자리에 ${g.list.length}곳</h2>
+    <div class="picks">${g.list.map((r, j) => {
+      const k = KINDS[r.t] || KINDS[0], st = statePill(r, now);
+      return `<button class="srow" data-j="${j}"><svg class="sic"><use href="#i-toilet"/></svg>
+        <div class="stx"><b>${esc(r.n)}</b><span>${k.l} · ${esc(shortAddr(r.a))}</span></div>${st.html}</button>`;
+    }).join('')}</div>
+    <button class="btn main" data-close>닫기</button>`;
+  body.querySelectorAll('[data-j]').forEach((b) => (b.onclick = () => {
+    $('#s-pick').classList.remove('on');
+    openDetail(g.list[+b.dataset.j], mm);
+  }));
+  const shut = () => $('#s-pick').classList.remove('on');
+  body.querySelectorAll('[data-close]').forEach((b) => (b.onclick = shut));
+  $('#s-pick').querySelector('.dim').onclick = shut;
+  $('#s-pick').classList.add('on');
+}
+
 /** 지도 화면 열기 — 목록이 만든 묶음(S.groups)을 그대로 쓴다 */
 async function openMap() {
   go('map');
@@ -46,10 +67,19 @@ async function openMap() {
   }
   $('#map-s').textContent = `${hhmm(now)} 기준 · ${mapItems.length}곳${S.openOnly ? ' · 지금 열림만' : ''}${filterOn() ? ' · 거르는 중' : ''}`;
   $('#b-again').hidden = true;
-  const mf = $('#b-mfilter');                              // 목록과 지도가 다른 개수로 보이지 않게 필터를 알린다
-  mf.hidden = !(S.openOnly || filterOn());
-  mf.textContent = `${S.openOnly ? '지금 열림만' : ''}${S.openOnly && filterOn() ? ' · ' : ''}${filterOn() ? '거르는 중' : ''} · 모두 보기`;
-  mf.onclick = async () => { S.openOnly = false; clearFilter(); await showList(true); openMap(); };
+  /* 거르기 단추 — **켜고 끄는** 단추다(과제 10).
+     전에는 거르는 중일 때만 나타나 끄기만 했어서, 지도에서 ‘지금 열린 곳만’을 켜는 길이 없었다. */
+  const mf = $('#b-mfilter');
+  const on = S.openOnly || filterOn();
+  mf.hidden = false;
+  mf.classList.toggle('on', on);
+  mf.textContent = on
+    ? `${S.openOnly ? '지금 열림만' : ''}${S.openOnly && filterOn() ? ' · ' : ''}${filterOn() ? '거르는 중' : ''} · 모두 보기`
+    : '지금 열린 곳만';
+  mf.onclick = async () => {
+    if (on) { S.openOnly = false; clearFilter(); } else { S.openOnly = true; }
+    await showList(true); openMap();
+  };
 
   overlays.forEach((o) => o.setMap(null));
   overlays = [];
@@ -83,13 +113,15 @@ async function openMap() {
 
   // 아래 카드 — 좌우로 넘기면 지도가 따라간다(역도 같은 줄에 선다)
   $('#mapcards').innerHTML = mapItems.map((it, i) => {
-    const dist = it.m < 1000 ? `${Math.round(it.m)}m` : `${(it.m / 1000).toFixed(1)}km`;
+    // 거리보다 걷는 시간이 먼저다(과제 10·11) — 목록 카드와 같은 말로 적는다
+    const dist = `걸어서 ${Math.max(1, Math.round(it.m / WALK))}분 · ${it.m < 1000 ? `${Math.round(it.m)}m` : `${(it.m / 1000).toFixed(1)}km`}`;
     if (it.t === 'r') {
       const st = it.st, s = railState(st, now), t0 = st.t[0] || {};
       return `<div class="mcard rail" data-i="${i}">
           <div class="h"><b><span class="ln">${esc(lineLabel(st))}</span>${esc(st.n)}역</b><span class="d">${dist}</span></div>
           <div class="meta"><span class="badge"><svg class="ic"><use href="#i-train"/></svg>${esc(st.src)}</span>${s.html}</div>
           <div class="a">${esc(t0.f || '')}${t0.f ? ' · ' : ''}개찰구 ${t0.g ? '안' : '밖'}${t0.x ? ` · ${esc(t0.x)}번 출구` : ''}</div>
+          <a class="mgo" href="${naverWalkUrl(st.la, st.lo, `${lineLabel(st)} ${st.n}역`)}" target="_blank" rel="noopener"><svg><use href="#i-walk"/></svg>길찾기</a>
         </div>`;
     }
     const g = it.g, r = g.list[0], k = KINDS[r.t] || KINDS[0], st = statePill(r, now);
@@ -98,11 +130,14 @@ async function openMap() {
         <div class="h"><b>${esc(name)}</b><span class="d">${dist}</span></div>
         <div class="meta"><span class="pill ${k.c}"><svg><use href="${k.i}"/></svg>${k.l}</span>${st.html}</div>
         <div class="a">${esc(shortAddr(r.a))}</div>
+        <a class="mgo" href="${naverWalkUrl(r.la, r.lo, r.n)}" target="_blank" rel="noopener"><svg><use href="#i-walk"/></svg>길찾기</a>
       </div>`;
   }).join('');
-  $('#mapcards').querySelectorAll('.mcard').forEach((c) => (c.onclick = () => {
+  $('#mapcards').querySelectorAll('.mcard').forEach((c) => (c.onclick = (e) => {
+    if (e.target.closest('.mgo')) return;                 // 길찾기 단추는 그대로 링크로 열린다
     const it = mapItems[+c.dataset.i];
     if (it.t === 'r') openRailDetail(it.st, it.m);
+    else if (it.g.list.length > 1) openPick(it.g, it.m, new Date());   // 겹친 자리는 고르게 한다(과제 9)
     else openDetail(it.g.list[0], it.m);
   }));
   $('#mapcards').onscroll = () => {                       // 넘긴 카드에 맞춰 지도를 움직인다
@@ -119,6 +154,7 @@ function selectCard(i, fromPin) {
   overlays.forEach((o, j) => {
     const el = o.getContent().firstElementChild;
     if (el) el.classList.toggle('on', j === i);
+    if (o.setZIndex) o.setZIndex(j === i ? 10 : 0);   // 오버레이는 제각각 따로 쌓인다 — 속에 준 z-index만으로는 이름표가 덮인다
   });
   if (fromPin) {
     const box = $('#mapcards');

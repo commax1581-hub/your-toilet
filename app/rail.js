@@ -76,7 +76,10 @@ function railState(st, now) {
 }
 
 /** 화장실 한 칸 — 층·개찰구·출구는 배지로, 상세위치는 글로(이 데이터의 값은 '말로 하는 안내'다) */
-function railSeat(t) {
+/** 한 자리 — compact면 층·개찰구·출구 한 줄만(목록 카드).
+    자세한 위치는 상세에서 — 역 카드가 보통 카드의 세 배로 부풀어 거리순이 눈에 안 들어왔다(과제 8). */
+function railSeat(t, compact) {
+  if (compact) return `<div class="rrow"><span class="flr">${esc(t.f)}</span><span class="gate ${t.g ? 'in' : 'out'}"><svg class="ic"><use href="#i-gate"/></svg>개찰구 ${t.g ? '안' : '밖'}</span>${t.x ? `<span class="ex"><svg class="ic"><use href="#i-exit"/></svg>${esc(t.x)}번 출구</span>` : ''}</div>`;
   return `<div class="rrow"><span class="flr">${esc(t.f)}</span>
       <span class="gate ${t.g ? 'in' : 'out'}"><svg class="ic"><use href="#i-gate"/></svg>개찰구 ${t.g ? '안' : '밖'}</span>
       ${t.x ? `<span class="ex"><svg class="ic"><use href="#i-exit"/></svg>${esc(t.x)}번 출구</span>` : ''}</div>
@@ -93,10 +96,10 @@ function railCard(st, m, now, i, also, sameName) {
       <div class="rbody">
         <div class="rh"><b><span class="ln">${esc(lineLabel(st))}</span>${esc(st.n)}역</b>${distHtml(m)}</div>
         ${sameName ? '<div class="rsame">같은 역이지만 <b>노선이 달라</b> 화장실이 따로 있어요</div>' : ''}
-        ${st.t.map(railSeat).join('')}
+        ${/* 같은 층·개찰구·출구가 거듭되면 한 줄로(과제 8) */ [...new Set(st.t.map((t) => railSeat(t, true)))].join('')}
         <div class="meta">${s.html}</div>
-        ${also ? '<div class="ralso"><svg class="ic"><use href="#i-wc"/></svg> 이 역은 <b>지자체 자료에도</b> 있어요 — 아래 흰 카드에서 변기 수·전화를 볼 수 있습니다.</div>' : ''}
-        ${gongdan ? '<div class="rnone"><svg class="ic"><use href="#i-q"/></svg> 이 출처는 <b>여는 시간과 변기 수를 제공하지 않습니다.</b> 없다는 뜻이 아닙니다.</div>' : ''}
+        ${also ? '<div class="ralso"><svg class="ic"><use href="#i-wc"/></svg> 지자체 자료에도 있어요</div>' : ''}
+        ${gongdan ? '<div class="rnone"><svg class="ic"><use href="#i-q"/></svg> 여는 시간·변기 수 없음</div>' : ''}
       </div>
     </div>`;
 }
@@ -128,12 +131,11 @@ function openRailDetail(st, m) {
     <div class="dnote"><b>역 한 곳에 점 하나</b>지도의 점은 <b>역 위치</b>입니다. 역 안 어디인지는 아래 <b>층·개찰구·출구</b>를 보세요.</div>
     ${st.t.some((t) => t.g) ? '<div class="dnote"><b>개찰구 안</b>교통카드로 들어가야 쓸 수 있는 곳이 있습니다.</div>' : ''}
     ${st.src === '국가철도공단' ? '<div class="dnote"><b>이 출처가 주지 않는 것</b>여는 시간·변기 수·기저귀교환대·비상벨이 <b>이 데이터에는 없습니다.</b> 없다는 뜻이 아닙니다.</div>' : ''}
-    <div class="dsec"><h3>길찾기</h3>
+    <div class="dsec"><h3>다른 길찾기</h3>
       <div class="dbtns">
-        <a class="btn main" href="https://map.naver.com/p/directions/-/${st.lo},${st.la},${encodeURIComponent(nm)}/-/walk" target="_blank" rel="noopener"><svg><use href="#i-walk"/></svg>네이버 도보 길찾기</a>
         <a class="btn ghost" href="https://map.kakao.com/link/to/${encodeURIComponent(nm)},${ll}" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>카카오맵 길찾기<small>자동차 기준</small></a>
       </div>
-      <div class="dsub">역 출입구까지 안내합니다. <b>출입구를 지나서는 위 안내를 보고</b> 찾아가세요.
+      <div class="dsub">역 출입구까지 안내합니다. <b>출입구를 지나서는 아래 안내를 보고</b> 찾아가세요.
         카카오맵 길찾기는 <b>자동차 경로로 열립니다.</b></div>
     </div>
     <div class="dsec"><h3>역 안 어디에 (${st.t.length}곳)</h3>
@@ -155,6 +157,7 @@ function openRailDetail(st, m) {
         <div class="dsub">역 화장실의 <b>원천데이터 관리기관</b>은 철도 운영기관입니다 — 지자체에 알리면 고쳐지지 않습니다.<br>공공데이터포털에서 신고하려면 <b>로그인이 필요합니다.</b></div></div>
     </div>`;
   markDetail({ k: 'r', n: `${st.n}역`, la: st.la, lo: st.lo, st });
+  $('#d-go').href = naverWalkUrl(st.la, st.lo, nm);
   go('detail');
   $('#detail-body').scrollTop = 0;
 }

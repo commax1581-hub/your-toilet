@@ -31,20 +31,26 @@ function longNotice(rec, st) {
 }
 
 /** 큰 픽토그램 — 없는 것도 흐리게 보여 준다(없다고 단정하지 않되, 있는 것과 구분) */
+/** 시설 — **있는 것만** 크게, 없는 것은 맨 아래 한 줄로 모은다(과제 7).
+    일곱 칸을 모두 크게 그리면 흐린 칸이 화면을 먹어 **있는 것이 묻혔다.**
+    없다는 사실은 지우지 않고 줄여서 남긴다 — ‘없음’과 ‘모름’은 다른 말이다. */
 function facBig(rec) {
-  const one = (color, icon, label, num, on) => `<div class="fbox${on ? '' : ' off'}">
-      <svg${on ? ` style="color:var(--${color})"` : ''}><use href="#i-${icon}"/></svg>
-      <div class="fl">${label}</div><div class="fn">${on ? num : '—'}</div></div>`;
+  const box = (color, icon, label, num) => `<div class="fbox">
+      <svg style="color:var(--${color})"><use href="#i-${icon}"/></svg>
+      <div class="fl">${label}</div><div class="fn">${num}</div></div>`;
   const m = rec.m || [0, 0], x = rec.x || [0, 0], c = rec.c || [0, 0];
-  return '<div class="fgrid">'
-    + one('male', 'male', '남성', `대 ${m[0]} · 소 ${m[1]}`, m[0] + m[1] > 0)
-    + one('female', 'female', '여성', rec.fq ? '표기 없음' : `${rec.f}칸`, rec.fq ? true : rec.f > 0)
-    + one('acc', 'acc', '장애인', `남 ${x[0]} · 여 ${x[1]}`, x[0] + x[1] > 0)
-    + one('baby', 'child', '어린이', `남 ${c[0]} · 여 ${c[1]}`, c[0] + c[1] > 0)
-    + one('baby', 'diaper', '기저귀 교환대', rec.dp ? '있음' : '없음', rec.dp === 1)
-    + one('open', 'bell', '비상벨', rec.bl ? '있음' : '없음', rec.bl === 1)
-    + one('acc', 'cctv', '입구 CCTV', rec.cc ? '있음' : '없음', rec.cc === 1)
-    + '</div>';
+  const all = [
+    ['male', 'male', '남성', `대 ${m[0]} · 소 ${m[1]}`, m[0] + m[1] > 0],
+    ['female', 'female', '여성', rec.fq ? '표기 없음' : `${rec.f}칸`, rec.fq ? true : rec.f > 0],
+    ['acc', 'acc', '장애인', `남 ${x[0]} · 여 ${x[1]}`, x[0] + x[1] > 0],
+    ['baby', 'child', '어린이', `남 ${c[0]} · 여 ${c[1]}`, c[0] + c[1] > 0],
+    ['baby', 'diaper', '기저귀 교환대', '있음', rec.dp === 1],
+    ['open', 'bell', '비상벨', '있음', rec.bl === 1],
+    ['acc', 'cctv', '입구 CCTV', '있음', rec.cc === 1],
+  ];
+  const yes = all.filter((r) => r[4]), no = all.filter((r) => !r[4]);
+  return (yes.length ? `<div class="fgrid">${yes.map((r) => box(r[0], r[1], r[2], r[3])).join('')}</div>` : '')
+    + (no.length ? `<div class="fnone">없거나 적혀 있지 않음 — <b>${no.map((r) => r[2]).join(' · ')}</b></div>` : '');
 }
 
 /** 이 화장실의 시군구청 — **이름이 아니라 코드로** 찾는다.
@@ -73,7 +79,7 @@ function openDetail(rec, m) {
   const old = rec.dy && rec.dy <= new Date().getFullYear() - 4;
   const L = {
     kakaoWalk: `https://map.kakao.com/link/to/${enc(rec.n)},${ll}`,
-    naverWalk: `https://map.naver.com/p/directions/-/${rec.lo},${rec.la},${enc(rec.n)}/-/walk`,
+    naverWalk: naverWalkUrl(rec.la, rec.lo, rec.n),
     roadview: `https://map.kakao.com/link/roadview/${ll}`,
     place: rec.p ? `https://place.map.kakao.com/${rec.p}` : `https://map.kakao.com/link/map/${enc(rec.n)},${ll}`,
     google: `https://www.google.com/maps/search/?api=1&query=${ll}`,
@@ -88,31 +94,35 @@ function openDetail(rec, m) {
       ${m != null ? `<div class="dm"><svg><use href="#i-walk"/></svg>${m < 1000 ? `${Math.round(m)}m` : `${(m / 1000).toFixed(1)}km`} · 걸어서 약 ${Math.max(1, Math.round(m / WALK))}분</div>` : ''}
     </div>
     ${longNotice(rec, st.s)}
-    <div class="dsec"><h3>길찾기</h3>
+    <div class="dsec"><h3>다른 길찾기</h3>
       <div class="dbtns">
-        <a class="btn main" href="${L.naverWalk}" target="_blank" rel="noopener"><svg><use href="#i-walk"/></svg>네이버 도보 길찾기</a>
         <a class="btn ghost" href="${L.kakaoWalk}" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>카카오맵 길찾기<small>자동차 기준</small></a>
       </div>
-      <div class="dsub"><b>걸어가는 길은 네이버</b>를 쓰세요. 카카오맵 길찾기는 <b>자동차 경로로 열립니다</b> — 앱에서 도보로 바꿀 수 있지만 한 번 더 눌러야 합니다.
-        휴대폰에서 카카오맵 앱으로 열리면 목적지가 <b>좌표로 보일 수 있습니다</b>.${rec.p ? ' 아래 <b>카카오 장소</b>로 열면 이름 그대로 보입니다.' : ''}</div>
+      <div class="dsub"><b>걸어가는 길은 네이버</b>를 쓰세요.</div>
+      <details class="dwhy"><summary>카카오맵은 왜 자동차로 열리나요?</summary>
+        <div class="dsub">카카오맵 길찾기는 <b>자동차 경로로 열립니다</b> — 앱에서 도보로 바꿀 수 있지만 한 번 더 눌러야 합니다.
+        휴대폰에서 카카오맵 앱으로 열리면 목적지가 <b>좌표로 보일 수 있습니다</b>.${rec.p ? ' 아래 <b>카카오 장소</b>로 열면 이름 그대로 보입니다.' : ''}</div></details>
     </div>
     <div class="dsec"><h3>시설</h3>${facBig(rec)}</div>
     <div class="dsec"><h3>여는 시간</h3>
       <div class="dtime">${st.html}<div class="raw">공공데이터 표기 · <b>${esc(rec.ht || '적혀 있지 않음')}</b></div></div>
+      ${rec.h.ir ? '<div class="dsub">원본에 <b>‘불규칙’</b>으로 적혀 있어, 위 시각은 <b>적힌 시각 기준</b>입니다 — 실제로는 다를 수 있습니다.</div>' : ''}
     </div>
     <div class="dsec"><h3>지도에서 보기</h3>
-      <div class="dbtns">
+      <div class="dbtns three">
         <a class="btn ghost" href="${L.place}" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>${rec.p ? '카카오 장소' : '카카오맵'}</a>
         <a class="btn ghost" href="${L.naverMap}" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>네이버 지도</a>
         <a class="btn ghost" href="${L.google}" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>구글 지도</a>
       </div>
-      <div class="dsub">구글 지도는 국내 장소 이름을 갖고 있지 않아 <b>좌표로 표시</b>됩니다(위치는 정확합니다).</div>
+      <details class="dwhy"><summary>지도마다 좀 다르게 보여요</summary>
+        <div class="dsub">구글 지도는 국내 장소 이름을 갖고 있지 않아 <b>좌표로 표시</b>됩니다(위치는 정확합니다).</div></details>
     </div>
     <div class="dsec"><h3>입구 확인 (로드뷰)</h3>
       <div class="dbtns">
         <a class="btn ghost" href="${L.roadview}" target="_blank" rel="noopener"><svg><use href="#i-eye"/></svg>카카오 로드뷰</a>
       </div>
-      <div class="dsub">국내 로드뷰는 카카오가 가장 넓습니다. 네이버 거리뷰는 <b>좌표로 바로 여는 방법이 없고</b>(파노라마 고유 번호로만 열림), 구글 스트리트뷰는 <b>국내에 없는 곳이 많아</b>(검은 화면) 넣지 않았습니다.</div>
+      <details class="dwhy"><summary>왜 카카오 로드뷰만 있나요?</summary>
+        <div class="dsub">국내 로드뷰는 카카오가 가장 넓습니다. 네이버 거리뷰는 <b>좌표로 바로 여는 방법이 없고</b>(파노라마 고유 번호로만 열림), 구글 스트리트뷰는 <b>국내에 없는 곳이 많아</b>(검은 화면) 넣지 않았습니다.</div></details>
     </div>
     <div class="dsec"><h3>관리기관</h3>
       <div class="dorg"><b>${esc(rec.o || '표기 없음')}</b>
@@ -128,6 +138,7 @@ ${rec.dy ? ' · ' : ''}번호 ${esc(rec.id)}${rec.ids ? ` · 합친 등록 ${rec
         <div class="dsub">이 화장실의 <b>원천데이터 관리기관</b>은 위에 적힌 곳입니다. 틀린 내용은 그곳에 알려야 고쳐집니다.<br>공공데이터포털에서 신고하려면 <b>로그인이 필요합니다.</b></div></div>
     </div>`;
   markDetail({ k: 't', n: rec.n, la: rec.la, lo: rec.lo, rec });
+  $('#d-go').href = L.naverWalk;                 // 맨 아래 고정 길찾기(과제 7)
   go('detail');
   $('#detail-body').scrollTop = 0;
   sigunguHome(rec).then((g) => {

@@ -48,10 +48,10 @@ button{font-family:inherit}
   color:var(--gps);box-shadow:0 4px 12px rgba(15,32,43,.2);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .gpsbtn svg{width:1.5rem;height:1.5rem}
 .gpsbtn.on{color:#fff;background:var(--gps);border-color:var(--gps)}
-.bar .home{flex:none;border:1px solid var(--line);background:var(--paper);color:var(--sub);font-weight:700;font-size:0.75rem;border-radius:999px;padding:6px 10px;cursor:pointer;display:flex;align-items:center;gap:4px}
+.bar .home{flex:none;border:1px solid var(--line);background:var(--paper);color:var(--sub);font-weight:700;font-size:0.8125rem;border-radius:999px;padding:6px 10px;cursor:pointer;display:flex;align-items:center;gap:4px}
 .bar .home svg{width:1rem;height:1rem;flex:none}
 .body{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
-.note{font-size:0.75rem;color:var(--sub);background:var(--soft);border-radius:10px;padding:8px 10px;margin:8px 0}
+.note{font-size:0.8125rem;color:var(--sub);background:var(--soft);border-radius:10px;padding:8px 10px;margin:8px 0}
 .note b{color:var(--ink)}
 /* 도는 표시 — 인라인 <span>이라 width/height가 무시돼 막대처럼 찌그러졌다(T49) */
 .spin{display:block;flex:none;margin:0 auto;width:22px;height:22px;border:3px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
@@ -83,7 +83,7 @@ button{font-family:inherit}
   color:#15202b;text-shadow:none;font-family:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(8,14,40,.28)}
 .gbox .gi{width:1.625rem;height:1.625rem}
 .gbox .t{font-weight:800;font-size:1rem;margin-top:8px}
-.gbox .s{font-size:0.75rem;color:#5b6875;margin-top:2px}
+.gbox .s{font-size:0.8125rem;color:#5b6875;margin-top:2px}
 .gbox.primary{background:linear-gradient(135deg,#4338ca,#6d28d9);border-color:rgba(255,255,255,.55);color:#fff}
 .gbox.primary .s{color:rgba(255,255,255,.9)}
 /* 위치를 찾는 동안에도 글씨는 또렷하게 — 단추 전체를 흐리면 '위치 확인 중'이 안 읽혔다(T49) */
@@ -103,7 +103,7 @@ button{font-family:inherit}
 .centerpin svg{width:2.75rem;height:2.75rem;display:block}
 .addrbox{position:absolute;left:12px;right:12px;bottom:calc(14px + var(--safe-b));background:var(--paper);border-radius:18px;padding:12px;box-shadow:0 6px 18px rgba(0,0,0,.14);z-index:4}
 .addrbox .a{font-weight:800;font-size:1rem}
-.addrbox .h{font-size:0.75rem;color:var(--sub);margin:2px 0 10px}
+.addrbox .h{font-size:0.8125rem;color:var(--sub);margin:2px 0 10px}
 .warn{position:absolute;left:12px;right:12px;top:12px;background:var(--warn-soft);border:1px solid #f3d7a8;color:#7c4a03;border-radius:12px;padding:9px 11px;font-size:0.8125rem;z-index:4;display:none}
 .warn.on{display:block}
 .radius{display:flex;gap:6px;margin:0 0 10px}
@@ -120,17 +120,20 @@ button{font-family:inherit}
    어두운 화면에서 대비가 1.24:1까지 떨어졌다(T47). 글씨색을 명시한다. */
 .sug{border-bottom:1px solid var(--line);padding:11px 2px;cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;color:var(--ink)}
 .sug b{display:block;font-size:0.9375rem}
-.sug span{display:block;font-size:0.75rem;color:var(--sub)}
+.sug span{display:block;font-size:0.8125rem;color:var(--sub)}
 .sug .wc{margin-top:3px;font-weight:700}
 .sug .wc.yes{color:var(--open)}
 .sug .wc.none{color:var(--sub);opacity:.75}
 .sug .wc.near{color:var(--warn);font-weight:500}
+/* 검색 첫 화면의 머리글(과제 15) · 같은 주소 묶음 꼬리표(과제 14) */
+.sughead{font-size:0.8125rem;color:var(--sub);font-weight:800;margin:14px 2px 2px}
+.sumore{font-size:0.8125rem;font-weight:700;color:var(--sub)}
 
 /* ⑤ 목록 */
 .basebar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 10px 10px 12px;margin-bottom:8px}
 .basebar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:0.9375rem;line-height:1.3;color:var(--ink)}
 .basebar b .ic{color:var(--brand)}
-.basebar .r{display:block;font-size:0.75rem;color:var(--sub);font-weight:500}
+.basebar .r{display:block;font-size:0.8125rem;color:var(--sub);font-weight:500}
 .basebar button{border:1px solid var(--brand);background:var(--paper);color:var(--brand);font-weight:800;white-space:nowrap;font-size:0.8125rem;border-radius:9px;padding:7px 11px;cursor:pointer}
 .chips{display:flex;gap:6px;overflow:auto;padding:2px 0 8px}
 .chip{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:0.8125rem;background:var(--paper);white-space:nowrap;cursor:pointer}
@@ -142,11 +145,11 @@ button{font-family:inherit}
 .card.shut{background:#fbfcfd}
 .card .h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .card .n{font-weight:800;font-size:0.9375rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.card .adr{font-size:0.75rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .adr{font-size:0.8125rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dist{font-weight:800;white-space:nowrap;font-size:1rem;text-align:right}
-.dist small{font-weight:500;color:var(--sub);display:block;font-size:0.6875rem}
+.dist small{font-weight:500;color:var(--sub);display:block;font-size:0.8125rem}
 .meta{display:flex;gap:6px;margin:6px 0 0;align-items:center;flex-wrap:wrap}
-.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px 3px 7px;font-size:0.75rem;font-weight:800;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px 3px 7px;font-size:0.8125rem;font-weight:800;white-space:nowrap}
 .pill svg{width:0.875rem;height:0.875rem}
 .pill.pub{background:var(--pub);color:#fff}
 .pill.opn{background:var(--paper);color:var(--opn);border:1.6px solid var(--opn)}
@@ -155,7 +158,7 @@ button{font-family:inherit}
 .st.soon{background:var(--warn-soft);color:var(--warn)}
 .st.shut{background:var(--shut-soft);color:#6b7280}
 .st.ask{background:#eef2f7;color:#475569}
-.acc2{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px 3px 6px;font-size:0.75rem;font-weight:800;white-space:nowrap;background:var(--paper);border:1px solid transparent}
+.acc2{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px 3px 6px;font-size:0.8125rem;font-weight:800;white-space:nowrap;background:var(--paper);border:1px solid transparent}
 .acc2 svg{width:0.875rem;height:0.875rem}
 .acc2.lv3{border-color:#b9dcf1;color:#0369a1}
 .acc2.lv4{border-color:#f2d7ad;color:var(--warn)}
@@ -163,18 +166,18 @@ button{font-family:inherit}
 .fac span{display:inline-flex;align-items:center;gap:3px;font-size:1rem;font-weight:800;white-space:nowrap;flex:none}
 .fac svg{width:1.75rem;height:1.75rem;flex:none}
 .fac .no{opacity:.35}
-.fac .more{margin-left:auto;font-size:0.75rem;color:var(--sub);font-weight:700;white-space:nowrap;flex:none}
-.fac .none{font-size:0.75rem;color:var(--sub);font-weight:500}
-.secline{font-size:0.75rem;font-weight:800;color:var(--sub);margin:12px 2px 6px}
+.fac .more{margin-left:auto;font-size:0.8125rem;color:var(--sub);font-weight:700;white-space:nowrap;flex:none}
+.fac .none{font-size:0.8125rem;color:var(--sub);font-weight:500}
+.secline{font-size:0.8125rem;font-weight:800;color:var(--sub);margin:12px 2px 6px}
 .secline:first-of-type{margin-top:2px}
-.more2{margin-top:6px;text-align:right;font-size:0.75rem;font-weight:700;color:var(--brand)}
+.more2{margin-top:6px;text-align:right;font-size:0.8125rem;font-weight:700;color:var(--brand)}
 .kids{margin:0 0 8px;padding:0 0 0 10px;border-left:3px solid var(--brand-soft);display:none}
 .kids.on{display:block}
 .empty{text-align:center;padding:26px 10px}
 .empty b{display:block;font-size:1.0625rem;margin:8px 0 4px}
 .empty .sub{color:var(--sub);font-size:0.8125rem}
 .empty svg{width:2.875rem;height:2.875rem;color:var(--sub)}
-.foot{font-size:0.6875rem;color:var(--sub);padding:14px 2px calc(20px + var(--safe-b));line-height:1.6}
+.foot{font-size:0.75rem;color:var(--sub);padding:14px 2px calc(20px + var(--safe-b));line-height:1.6}
 .foot a{color:var(--sub)}
 .linklike{background:none;border:0;color:var(--brand);font-family:inherit;font-size:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
 .loading{text-align:center;color:var(--sub);padding:30px 0}
@@ -224,14 +227,18 @@ button{font-family:inherit}
 .sheet{position:absolute;inset:0;z-index:56;display:none}
 .sheet.on{display:block}
 .sheet .dim{position:absolute;inset:0;background:rgba(10,15,25,.45)}
-.sheet .panel{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:20px 20px 0 0;padding:16px 16px calc(20px + var(--safe-b))}
+.sheet .panel{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:20px 20px 0 0;padding:16px 16px calc(20px + var(--safe-b));
+  max-height:86%;overflow:auto}
 .sheet h2{margin:0 0 14px;font-size:1.0625rem}
 .sheet .grp{margin-bottom:16px}
 .sheet .grp>b{display:block;font-size:0.8125rem;color:var(--sub);margin-bottom:8px}
 .segs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.segs.one{grid-template-columns:1fr}
+/* 거르기 창(과제 6) — 켜진 개수를 제목과 칩에 적는다 */
+.fnum{display:inline-block;min-width:1.375rem;text-align:center;background:var(--brand);color:#fff;border-radius:999px;font-size:0.8125rem;padding:1px 6px;vertical-align:.08em}
 .segs button{min-height:52px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;font-weight:700;font-size:0.875rem;font-family:inherit;cursor:pointer}
 .segs button.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
-.segs button .sm{display:block;font-size:0.6875rem;font-weight:500;color:var(--sub);margin-top:2px}
+.segs button .sm{display:block;font-size:0.8125rem;font-weight:500;color:var(--sub);margin-top:2px}
 .setbtn{position:absolute;top:14px;right:14px;z-index:4;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.5);
   background:rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;cursor:pointer;
   display:flex;align-items:center;justify-content:center}
@@ -270,14 +277,35 @@ html[data-size] .card .n{white-space:normal;display:-webkit-box;-webkit-line-cla
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .fbox{border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
 .fbox svg{width:2.75rem;height:2.75rem}
-.fbox .fl{font-size:0.75rem;color:var(--sub)}
+.fbox .fl{font-size:0.8125rem;color:var(--sub)}
 .fbox .fn{font-weight:800;font-size:0.875rem}
 .fbox.off{opacity:.4}
 .dtime{border:1px solid var(--line);border-radius:14px;padding:12px}
 .dtime .raw{margin-top:8px;font-size:0.8125rem;color:var(--sub)}
+/* 상세 맨 아래 고정 길찾기(과제 7) — 상세에는 아래 메뉴가 없어(syncTabs) 40번와 다투지 않는다.
+   '홈 화면에 추가' 띄(55)는 이 단추보다 위라 서로 가리지 않게 그 띄가 더 높이 올라간다. */
+#s-detail .dgo{position:absolute;left:12px;right:12px;bottom:calc(12px + var(--safe-b));z-index:45;
+  display:flex;align-items:center;justify-content:center;gap:8px;min-height:3.25rem;border-radius:16px;
+  background:var(--brand-grad);color:#fff;font-weight:800;font-size:1rem;text-decoration:none;
+  box-shadow:0 6px 18px rgba(8,14,40,.28)}
+#s-detail .dgo svg{width:1.25rem;height:1.25rem}
+#s-detail .body{padding-bottom:calc(5.5rem + var(--safe-b))}   /* 고정 단추에 마지막 칸이 가리지 않게 */
+body.hasdgo .instchip{bottom:calc(8rem + var(--safe-b))}
 .dbtns{display:flex;flex-direction:column;gap:8px}
+.dbtns.three{display:grid;grid-template-columns:repeat(3,1fr)}      /* 지도 단추 셋은 한 줄로(과제 7) */
+.dbtns.three .btn{padding:10px 4px;font-size:0.8125rem;gap:4px;flex-direction:column}
+/* 없는 시설은 한 줄로 모은다 — 없는 것 일곱 칸을 크게 그리면 있는 것이 묻힌다(과제 7) */
+.fnone{margin-top:8px;font-size:0.8125rem;color:var(--sub);line-height:1.7}
+.fnone b{color:var(--ink)}
 .dbtns .btn{text-decoration:none;min-height:48px}
-.dsub{font-size:0.75rem;color:var(--sub);margin-top:8px;line-height:1.6}
+/* 눌렀을 때만 보이는 기술 설명 — 상세가 설명문으로 길어졌다(과제 17) */
+.dwhy{margin-top:6px}
+.dwhy summary{display:inline-block;cursor:pointer;color:var(--brand);font-size:0.8125rem;font-weight:700;
+  padding:7px 2px;min-height:2.75rem;line-height:1.9;list-style:none}
+.dwhy summary::-webkit-details-marker{display:none}
+.dwhy summary::before{content:'› ';display:inline-block;transition:transform .15s}
+.dwhy[open] summary::before{content:'‹ '}
+.dsub{font-size:0.8125rem;color:var(--sub);margin-top:8px;line-height:1.6}
 /* 좁은 화면에서 줄바꿈 — 전화가 없는 카드에는 '구청 대표번호' 버튼과 설명이 더 붙어
    한 줄로는 320px를 넘는다(2026-10-02, 실제로 179px 넘쳤다). 설명은 한 줄을 통째로 쓴다. */
 .dorg{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -298,7 +326,11 @@ html[data-size] .card .n{white-space:normal;display:-webkit-box;-webkit-line-cla
 .mpin.pub{background:var(--pub)}
 .mpin.opn{background:var(--paper);color:var(--opn);border:2px solid var(--opn)}
 .mpin.shut{opacity:.5}
-.mpin.on{transform:scale(1.15);box-shadow:0 4px 14px rgba(10,20,40,.5);z-index:5}
+/* 고른 핀은 **속을 채워 크게**, 이름표는 다른 핀 위로(과제 10).
+   개방(테두리만)은 골랐을 때도 비어 있어 어느 것을 골랐는지 멀리서 분간이 안 됐다. */
+.mpin.on{transform:scale(1.3);box-shadow:0 6px 18px rgba(10,20,40,.55);z-index:20}
+.mpin.on.opn{background:var(--opn);color:#fff}
+.mpin.on.shut{opacity:.85}
 .mpin .lab{display:none}
 .mpin.on .lab{display:block;position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);
   background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 10px;
@@ -306,12 +338,13 @@ html[data-size] .card .n{white-space:normal;display:-webkit-box;-webkit-line-cla
   max-width:64vw;overflow:hidden;text-overflow:ellipsis}
 .mpin.on .lab small{color:var(--sub);font-weight:500;margin-left:4px}
 .mfilter{position:absolute;left:12px;top:12px;z-index:6;min-height:44px;border:1px solid var(--brand);border-radius:999px;
-  padding:0 13px;background:var(--paper);color:var(--brand);font-weight:800;font-size:0.75rem;font-family:inherit;cursor:pointer;
+  padding:0 13px;background:var(--paper);color:var(--brand);font-weight:800;font-size:0.8125rem;font-family:inherit;cursor:pointer;
   box-shadow:0 2px 10px rgba(10,20,40,.2)}
 .again{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:6;border:0;border-radius:999px;padding:11px 16px;min-height:44px;
   background:var(--brand-grad);color:#fff;font-weight:800;font-size:0.8125rem;font-family:inherit;box-shadow:0 4px 14px rgba(67,56,202,.35);cursor:pointer}
 .gpsbtn.map{position:absolute;right:14px;top:auto;bottom:calc(150px + var(--safe-b));z-index:6}
-.mapcards{position:absolute;left:0;right:0;bottom:calc(10px + var(--safe-b));z-index:5;display:flex;gap:10px;overflow-x:auto;
+/* 카카오 표시·축척은 지도 왼쪽 아래에 그려진다 — 카드를 그보다 위로 올려 가리지 않게 한다(과제 10) */
+.mapcards{position:absolute;left:0;right:0;bottom:calc(30px + var(--safe-b));z-index:5;display:flex;gap:10px;overflow-x:auto;
   scroll-snap-type:x mandatory;padding:0 14px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .mapcards::-webkit-scrollbar{display:none}
 .mcard{flex:0 0 calc(100% - 44px);scroll-snap-align:center;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:11px 12px;
@@ -319,12 +352,32 @@ html[data-size] .card .n{white-space:normal;display:-webkit-box;-webkit-line-cla
 .mcard .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .mcard .h b{font-size:0.9375rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mcard .d{font-weight:800;white-space:nowrap}
-.mcard .a{font-size:0.75rem;color:var(--sub);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcard .a{font-size:0.8125rem;color:var(--sub);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mcard .meta{margin-top:6px}
+/* 지도 카드의 길찾기 — 상세를 거치지 않고 바로(과제 10) */
+.mcard .mgo{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:9px;min-height:2.75rem;
+  border-radius:12px;background:var(--brand-grad);color:#fff;font-weight:800;font-size:0.875rem;text-decoration:none}
+.mcard .mgo svg{width:1.0625rem;height:1.0625rem}
+/* 거르기 단추가 켜진 꼴(과제 10) */
+.mfilter.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+/* 겹친 자리 고르기 창(과제 9) — 저장한 곳 줄과 같은 꼴을 쓴다 */
+.picks .srow{width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--paper)}
+.picks .srow .st{flex:none}
 
 /* ── 알아보기 ─────────────────────────── */
 .infolink{display:block;width:100%;margin-top:10px;background:transparent;border:0;color:#fff;font-family:inherit;font-size:0.8125rem;
   font-weight:700;text-shadow:0 1px 8px rgba(10,20,60,.6);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+/* 알아보기 — 꼭지를 제목만 보이게 접고, 읽을거리와 설정을 가른다(과제 16) */
+.isec{font-size:0.8125rem;color:var(--sub);font-weight:800;margin:18px 2px 8px}
+.isec:first-child{margin-top:4px}
+.info .acc{border-bottom:1px solid var(--line)}
+.info .acc summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;
+  font-size:1rem;font-weight:800;min-height:3.25rem;padding:10px 2px}
+.info .acc summary::-webkit-details-marker{display:none}
+.info .acc summary::after{content:'›';margin-left:auto;color:var(--sub);font-size:1.25rem;transform:rotate(90deg)}
+.info .acc[open] summary::after{transform:rotate(-90deg)}
+.info .acc>*:not(summary){margin-left:2px}
+.info .acc>*:last-child{margin-bottom:12px}
 .info h3{font-size:1rem;margin:20px 0 8px}
 .info h3:first-child{margin-top:4px}
 .info p{margin:0 0 8px;font-size:0.875rem;line-height:1.75}
@@ -345,32 +398,32 @@ html[data-size] .card .n{white-space:normal;display:-webkit-box;-webkit-line-cla
 .railbox{background:var(--src-bg);border:1px solid var(--src-line);border-radius:16px;overflow:hidden;
   margin-bottom:8px;width:100%;text-align:left;cursor:pointer;display:block}
 .railbox .rhead{background:var(--src-soft);color:var(--src-ink);display:flex;align-items:center;gap:6px;
-  padding:7px 12px;font-size:0.75rem;font-weight:800;white-space:nowrap}
+  padding:7px 12px;font-size:0.8125rem;font-weight:800;white-space:nowrap}
 .railbox .rhead .who{overflow:hidden;text-overflow:ellipsis}
 .railbox .rhead svg{width:0.9375rem;height:0.9375rem}
 .railbox .rhead .who{margin-left:auto}
 .railbox .rbody{padding:11px 12px}
 .railbox .rh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .railbox .rh b{font-weight:800;font-size:0.9375rem}
-.ln{display:inline-block;font-size:0.6875rem;font-weight:800;color:var(--src-ink);background:var(--src-soft);
+.ln{display:inline-block;font-size:0.8125rem;font-weight:800;color:var(--src-ink);background:var(--src-soft);
   border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:2px}
 .rrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px}
 .flr{display:inline-flex;align-items:center;justify-content:center;min-width:2.125rem;min-height:1.5rem;
   font-weight:800;font-size:0.8125rem;border-radius:7px;background:var(--src-soft);color:var(--src-ink);padding:0 6px}
-.gate{display:inline-flex;align-items:center;gap:4px;font-size:0.75rem;font-weight:800;padding:3px 8px;
+.gate{display:inline-flex;align-items:center;gap:4px;font-size:0.8125rem;font-weight:800;padding:3px 8px;
   border-radius:999px;border:1px solid currentColor}
 .gate svg{width:0.875rem;height:0.875rem}
 .gate.out{color:var(--open)} .gate.in{color:var(--warn)}
-.ex{display:inline-flex;align-items:center;gap:4px;font-size:0.75rem;font-weight:800;color:var(--sub)}
+.ex{display:inline-flex;align-items:center;gap:4px;font-size:0.8125rem;font-weight:800;color:var(--sub)}
 .ex svg{width:0.875rem;height:0.875rem}
 .rwhere{margin-top:6px;padding:7px 9px;border-radius:9px;background:var(--paper);border:1px solid var(--src-line);
   font-size:0.8125rem;line-height:1.5}
 .railbox .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .ralso{margin-top:8px;padding:7px 9px;border-radius:9px;background:var(--paper);border:1px solid var(--src-line);
-  font-size:0.75rem;color:var(--sub);line-height:1.55}
+  font-size:0.8125rem;color:var(--sub);line-height:1.55}
 .ralso svg{width:0.875rem;height:0.875rem;vertical-align:-.13em;color:var(--pub)}
 .rnone{margin-top:8px;padding:8px 9px;border-radius:9px;background:var(--paper);border:1px dashed var(--src-line);
-  font-size:0.75rem;color:var(--sub);line-height:1.55}
+  font-size:0.8125rem;color:var(--sub);line-height:1.55}
 .rnone svg{width:0.875rem;height:0.875rem;vertical-align:-.13em}
 .rseat{padding:9px 0;border-bottom:1px dashed var(--line)}
 .rseat:last-child{border-bottom:0}
@@ -385,7 +438,7 @@ html[data-size] .card .n{white-space:normal;display:-webkit-box;-webkit-line-cla
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--paper);
   border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
 .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  min-height:3.25rem;border:0;background:none;color:var(--sub);font:inherit;font-size:0.6875rem;font-weight:700;
+  min-height:3.25rem;border:0;background:none;color:var(--sub);font:inherit;font-size:0.8125rem;font-weight:700;
   padding:6px 2px;cursor:pointer}
 .tabbar button svg{width:1.375rem;height:1.375rem}
 .tabbar button.on{color:var(--brand)}
@@ -402,7 +455,7 @@ body.hastab .body{padding-bottom:calc(4.5rem + var(--safe-b))}
 .srow.rail .sic{color:var(--src-ink)}
 .stx{min-width:0;flex:1}
 .stx b{display:block;font-weight:800;font-size:0.9375rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stx span{display:block;font-size:0.75rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stx span{display:block;font-size:0.8125rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sdist{font-weight:800;font-size:0.8125rem;white-space:nowrap}
 /* 지우기 ✕ — 그림에 크기가 없어 SVG 기본값 300×150으로 그려져 카드 폭의 85%를 먹고
    이름을 폭 0으로 밀어냈다(T46). 누르는 자리는 2.75rem 그대로 두고 **그림만** 작게 한다. */
@@ -410,17 +463,15 @@ body.hastab .body{padding-bottom:calc(4.5rem + var(--safe-b))}
   display:flex;align-items:center;justify-content:center;flex:none;padding:0}
 .sdel svg{width:1rem;height:1rem;flex:none}
 .sempty{background:var(--soft);border-radius:14px;padding:16px;font-size:0.8125rem;color:var(--sub);line-height:1.7}
-.sfoot{margin-top:18px;font-size:0.75rem;color:var(--sub);line-height:1.7}
+.sfoot{margin-top:18px;font-size:0.8125rem;color:var(--sub);line-height:1.7}
 .infoacts{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
 .bar .home.on{color:var(--brand)}
 
 /* 역 카드 안의 길찾기 · 같은 역 꼬리표 */
-.rsame{margin-top:6px;font-size:0.75rem;color:var(--sub)}
-.chiphint{font-size:0.75rem;color:var(--sub);align-self:center;margin-left:2px;word-break:keep-all;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rsame{margin-top:6px;font-size:0.8125rem;color:var(--sub)}
 /* 지도 아래 역 카드 */
 .mcard.rail{background:var(--src-bg);border-color:var(--src-line)}
-.mcard.rail .badge{display:inline-flex;align-items:center;gap:4px;font-size:0.6875rem;font-weight:800;
+.mcard.rail .badge{display:inline-flex;align-items:center;gap:4px;font-size:0.8125rem;font-weight:800;
   color:var(--src-ink);background:var(--src-soft);padding:3px 7px;border-radius:6px}
 .mcard.rail .badge svg{width:0.875rem;height:0.875rem}
 /* 지우기 버튼 — 되돌릴 수 없으니 한 번 더 묻는다 */
@@ -456,19 +507,18 @@ body.hastab .body{padding-bottom:calc(4.5rem + var(--safe-b))}
 .instchip .ic{width:1.625rem;height:1.625rem;color:var(--brand);flex:none}
 .instchip span{flex:1;min-width:0;font-size:0.8125rem;line-height:1.45}
 .instchip b{display:block;font-weight:800}
-.instchip small{color:var(--sub);font-size:0.75rem}
+.instchip small{color:var(--sub);font-size:0.8125rem}
 .instchip .go{min-height:2.75rem;padding:8px 14px;border:0;border-radius:10px;background:var(--brand);
   color:#fff;font:inherit;font-weight:800;font-size:0.8125rem;cursor:pointer}
 .instchip .x{min-width:2.75rem;min-height:2.75rem;border:0;background:none;color:var(--sub);cursor:pointer}
 .instchip .x svg{width:1rem;height:1rem}
-.instb{font-size:0.75rem;color:var(--sub);margin:0 0 8px}
+.instb{font-size:0.8125rem;color:var(--sub);margin:0 0 8px}
 .inststeps{margin:0 0 12px;padding:0;list-style:none;font-size:0.9375rem;line-height:1.9;word-break:keep-all}
 .inststeps li{margin-bottom:2px}
 [hidden]{display:none !important}          /* .btn 등이 display를 정해 hidden이 먹지 않던 것 */
 
 /* 아주 좁은 화면에서는 머리 단추의 글자를 접고 아이콘만 남긴다 — 제목이 설 자리를 준다 */
 @media (max-width:360px){
-  .chiphint{display:none}                  /* 좁은 화면에서는 칩 옆 설명을 접는다(두 줄로 밀린다) */
   .bar .home span,.bar .home .lbl{display:none}
   .bar .home{padding:0 9px}
   .bar{gap:7px}
@@ -476,4 +526,4 @@ body.hastab .body{padding-bottom:calc(4.5rem + var(--safe-b))}
 .srow.dead{background:var(--shut-soft);border-style:dashed}
 .srow.dead .stx b{text-decoration:line-through;color:var(--sub)}
 .srow.dead .stx span{color:var(--warn);font-weight:700}
-.btn small{display:block;font-size:0.6875rem;font-weight:600;opacity:.75;margin-top:1px}
+.btn small{display:block;font-size:0.8125rem;font-weight:600;opacity:.75;margin-top:1px}
