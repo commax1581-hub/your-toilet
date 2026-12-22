@@ -342,7 +342,9 @@ body.hasdgo .instchip{bottom:calc(8rem + var(--safe-b))}
   box-shadow:0 2px 10px rgba(10,20,40,.2)}
 .again{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:6;border:0;border-radius:999px;padding:11px 16px;min-height:44px;
   background:var(--brand-grad);color:#fff;font-weight:800;font-size:0.8125rem;font-family:inherit;box-shadow:0 4px 14px rgba(67,56,202,.35);cursor:pointer}
-.gpsbtn.map{position:absolute;right:14px;top:auto;bottom:calc(150px + var(--safe-b));z-index:6}
+/* 위치 단추는 **카드 위**에 — 카드에 걸어서 시간(154px)과 길찾기가 들어가 높아져,
+   150px로는 카드의 거리 글씨를 덮었다(과제 10). 카드 아래끼(30) + 카드 높이(154) + 틈(12). */
+.gpsbtn.map{position:absolute;right:14px;top:auto;bottom:calc(196px + var(--safe-b));z-index:6}
 /* 카카오 표시·축척은 지도 왼쪽 아래에 그려진다 — 카드를 그보다 위로 올려 가리지 않게 한다(과제 10) */
 .mapcards{position:absolute;left:0;right:0;bottom:calc(30px + var(--safe-b));z-index:5;display:flex;gap:10px;overflow-x:auto;
   scroll-snap-type:x mandatory;padding:0 14px;-webkit-overflow-scrolling:touch;scrollbar-width:none}

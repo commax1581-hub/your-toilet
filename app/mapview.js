@@ -67,19 +67,16 @@ async function openMap() {
   }
   $('#map-s').textContent = `${hhmm(now)} 기준 · ${mapItems.length}곳${S.openOnly ? ' · 지금 열림만' : ''}${filterOn() ? ' · 거르는 중' : ''}`;
   $('#b-again').hidden = true;
-  /* 거르기 단추 — **켜고 끄는** 단추다(과제 10).
-     전에는 거르는 중일 때만 나타나 끄기만 했어서, 지도에서 ‘지금 열린 곳만’을 켜는 길이 없었다. */
+  /* 거르기 단추 — ‘지금 열린 곳만’을 **켜고 끄는** 한 가지 단추다(과제 10).
+     전에는 「지금 열림만 · 모두 보기」처럼 **두 상태를 한 줄에 적어**, 지금이 어느 쪽인지
+     읽어낼 수 없었다. 이제 글자는 **한 가지**고, 켜진 표는 ✓와 색으로 보인다.
+     다른 거르기가 켜져 있다는 것은 위 줄(`#map-s`)에 「거르는 중」으로 나온다. */
   const mf = $('#b-mfilter');
-  const on = S.openOnly || filterOn();
   mf.hidden = false;
-  mf.classList.toggle('on', on);
-  mf.textContent = on
-    ? `${S.openOnly ? '지금 열림만' : ''}${S.openOnly && filterOn() ? ' · ' : ''}${filterOn() ? '거르는 중' : ''} · 모두 보기`
-    : '지금 열린 곳만';
-  mf.onclick = async () => {
-    if (on) { S.openOnly = false; clearFilter(); } else { S.openOnly = true; }
-    await showList(true); openMap();
-  };
+  mf.classList.toggle('on', S.openOnly);
+  mf.setAttribute('aria-pressed', S.openOnly ? 'true' : 'false');
+  mf.textContent = S.openOnly ? '지금 열린 곳만 ✓' : '지금 열린 곳만';
+  mf.onclick = async () => { S.openOnly = !S.openOnly; await showList(true); openMap(); };
 
   overlays.forEach((o) => o.setMap(null));
   overlays = [];
@@ -101,6 +98,9 @@ async function openMap() {
       : new kakao.maps.LatLng(it.g.list[0].la, it.g.list[0].lo);
     const ov = new kakao.maps.CustomOverlay({ position: pos, content: el, yAnchor: 1, clickable: true });
     ov.setMap(map2);
+    // 처음 고른 핀도 맨 위로 — 이것을 selectCard 에만 두어, 카드를 넘기기 전까지
+    // **첫 이름표가 다른 핀에 가렸다**.
+    if (ov.setZIndex) ov.setZIndex(i === cardIdx ? 10 : 0);
     overlays.push(ov);
   });
 

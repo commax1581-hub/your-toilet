@@ -128,7 +128,7 @@ function openRailDetail(st, m) {
       <div class="meta">${s.html}</div>
       ${m != null ? `<div class="dm"><svg><use href="#i-walk"/></svg>${m < 1000 ? `${Math.round(m)}m` : `${(m / 1000).toFixed(1)}km`} · 걸어서 약 ${Math.max(1, Math.round(m / WALK))}분</div>` : ''}
     </div>
-    <div class="dnote"><b>역 한 곳에 점 하나</b>지도의 점은 <b>역 위치</b>이에요. 역 안 어디인지는 아래 <b>층·개찰구·출구</b>를 보세요.</div>
+    <div class="dnote"><b>역 한 곳에 점 하나</b>지도의 점은 <b>역 위치</b>예요. 역 안 어디인지는 아래 <b>층·개찰구·출구</b>를 보세요.</div>
     ${st.t.some((t) => t.g) ? '<div class="dnote"><b>개찰구 안</b>교통카드로 들어가야 쓸 수 있는 곳이 있어요.</div>' : ''}
     ${st.src === '국가철도공단' ? '<div class="dnote"><b>이 출처가 주지 않는 것</b>여는 시간·변기 수·기저귀교환대·비상벨이 <b>이 데이터에는 없어요.</b> 없다는 뜻이 아니에요.</div>' : ''}
     <div class="dsec"><h3>다른 길찾기</h3>

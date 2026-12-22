@@ -122,6 +122,10 @@ document.addEventListener('keydown', (e) => {
   if (sh.id === 's-filter') closeFilter(); else sh.classList.remove('on');
 });
 
+// 첫 화면은 go('home')을 거치지 않고 그대로 열린다 — 그래서 저장한 자리 단추가
+// 다른 화면에 다녀와야 보였다. 시작할 때 한 번 그려 둔다.
+homeFav();
+
 history.replaceState({ s: 'home' }, '');
 window.addEventListener('popstate', (e) => go((e.state && e.state.s) || 'home', true));
 document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go)));
@@ -199,7 +203,9 @@ function homeFav() {
   const list = (typeof favs === 'function' ? favs() : []).filter((x) => x.k === 'p').slice(0, 3);
   box.hidden = !list.length;
   if (!list.length) return;
-  box.innerHTML = list.map((x, i) => `<button class="hf" data-hf="${i}"><svg><use href="#i-star-on"/></svg>${esc(x.n)}</button>`).join('')
+  // 이름을 붙였으면(`lab`) 그것을 보인다 — 저장한 곳 화면에서 '회사'로 바꿔도
+  // 첫 화면·검색 화면에는 옆 이름이 그대로 남아 같은 자리가 두 이름으로 보였다.
+  box.innerHTML = list.map((x, i) => `<button class="hf" data-hf="${i}"><svg><use href="#i-star-on"/></svg>${esc(x.lab || x.n)}</button>`).join('')
     + '<button class="hf more" data-go="saved">저장한 곳</button>';
   box.querySelectorAll('[data-hf]').forEach((b) => (b.onclick = () => openSaved(list[+b.dataset.hf])));
   box.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go)));
@@ -463,7 +469,7 @@ function searchHome() {
   const rec = (BOX.get('recent') || []).slice(0, 5);
   if (!fav.length && !rec.length) { box.innerHTML = ''; return; }
   const sub = (x) => (x.k === 'r' && x.st ? `${lineLabel(x.st)} · 역 안 화장실` : x.addr ? shortAddr(x.addr) : x.rec ? shortAddr(x.rec.a) : '');
-  const row = (x, kind, i) => `<button class="sug" data-${kind}="${i}"><b>${esc(x.n)}</b><span>${esc(sub(x))}</span></button>`;
+  const row = (x, kind, i) => `<button class="sug" data-${kind}="${i}"><b>${esc(x.lab || x.n)}</b><span>${esc(x.lab && x.lab !== x.n ? `${x.n}${sub(x) ? ` · ${sub(x)}` : ''}` : sub(x))}</span></button>`;
   box.innerHTML = (fav.length ? `<div class="sughead">자주 가는 자리</div>${fav.map((x, i) => row(x, 'sf', i)).join('')}` : '')
     + (rec.length ? `<div class="sughead">최근 찾은 곳</div>${rec.map((x, i) => row(x, 'sr', i)).join('')}` : '');
   box.querySelectorAll('[data-sf]').forEach((b) => (b.onclick = () => openSaved(fav[+b.dataset.sf])));
@@ -477,8 +483,8 @@ function showSug(list, q) {
     const st = g.st, n = g.all.reduce((k, x) => k + x.t.length, 0);
     return `<button class="sug rail" data-r="${i}">
       <b>${g.all.map((x) => `<span class="ln">${esc(lineLabel(x))}</span>`).join('')}${esc(st.n)}역</b>
-      <span>${esc(st.op)} · 역 안 ${n}곳${g.all.length > 1 ? ` · 노선 ${g.all.length}개` : ''}</span>
-      <span class="wc on"><svg class="ic"><use href="#i-train"/></svg>${esc(st.src)} 제공</span></button>`;
+      <span>${[...new Set(g.all.map((x) => x.op))].join(' · ')} · 역 안 ${n}곳${g.all.length > 1 ? ` · 노선 ${g.all.length}개` : ''}</span>
+      <span class="wc on"><svg class="ic"><use href="#i-train"/></svg>${[...new Set(g.all.map((x) => x.src))].join(' · ')} 제공</span></button>`;
   }).join('');
   if (!list.length) {
     box.innerHTML = rsHtml + `<div class="note"><b>'${esc(q)}'로 찾은 곳이 없어요</b><br>
