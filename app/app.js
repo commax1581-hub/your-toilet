@@ -42,6 +42,14 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': 
 const shortAddr = (a) => String(a || '').replace(/^(서울특별시|부산광역시|대구광역시|인천광역시|광주광역시|대전광역시|울산광역시|세종특별자치시|경기도|강원특별자치도|강원도|충청북도|충청남도|전북특별자치도|전라북도|전라남도|경상북도|경상남도|제주특별자치도|서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)\s+/, '');
 /** 반경을 사람이 읽는 말로 — 2km·5km로 넓혀도 '1km'로 굳던 자리를 한 곳으로 모았다(T41) */
 const rLabel = (r) => (r < 1000 ? `${r}m` : `${r / 1000}km`);
+/** 고른 반경을 핀 화면 단추에 비춘다 — 2km·5km로 넓힌 뒤 돌아오면 500m가 켜져 있었다(T41).
+    `위치 바꾸기`는 openPin이 아니라 go('pin')으로 들어오므로 **두 길에서 모두** 부른다. */
+function syncRadiusChips() {
+  const rr = $('#pin-radius');
+  if (!rr) return;
+  if (!rr.querySelector(`span[data-r="${S.radius}"]`)) rr.insertAdjacentHTML('beforeend', `<span data-r="${S.radius}">${rLabel(S.radius)}</span>`);
+  rr.querySelectorAll('span').forEach((x) => x.classList.toggle('on', +x.dataset.r === S.radius));
+}
 const hhmm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
 /* ── 화면 전환 ─────────────────────────────
@@ -51,6 +59,7 @@ function go(name, fromPop) {
   S.screen = name;
   document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('on', el.id === `s-${name}`));
   if (name === 'pin' && map) setTimeout(() => map.relayout(), 0);
+  if (name === 'pin') syncRadiusChips();
   if (name === 'home') homeFav();
   if (name === 'saved') renderSaved();
   if (name === 'recent') renderRecent();
@@ -296,10 +305,7 @@ async function openPin(mode, at) {
   S.mode = mode;
   const c = at || S.gps;
   $('#pin-radius').hidden = mode === 'gps';
-  // 고른 반경을 핀 화면 단추에도 비춘다 — 2km·5km로 넓힌 뒤 돌아오면 500m가 켜져 있었다(T41)
-  const rr = $('#pin-radius');
-  if (!rr.querySelector(`span[data-r="${S.radius}"]`)) rr.insertAdjacentHTML('beforeend', `<span data-r="${S.radius}">${rLabel(S.radius)}</span>`);
-  rr.querySelectorAll('span').forEach((x) => x.classList.toggle('on', +x.dataset.r === S.radius));
+  syncRadiusChips();
   $('#pin-s').textContent = mode === 'gps' ? '지도를 움직여 핀을 정확한 자리에 맞춰 주세요' : '핀을 옮기고 반경을 고를 수 있어요';
   $('#b-here').textContent = mode === 'gps' ? '여기 맞아요' : '이 위치에서 찾기';
   go('pin');
