@@ -855,10 +855,13 @@ function groupHtml(list, m, now, gi) {
   const nowOpen = list.filter((r) => ['open', 'soon'].includes(cardState(r, now).k)).length;
   const kinds = [...new Set(list.map((r) => r.t))].slice(0, 2).map((t) => KINDS[t] || KINDS[0]);
   const label = nowOpen ? `<span class="st open">${nowOpen}곳 열림</span>` : '<span class="st shut">닫힘</span>';
-  return `<div class="card group" data-g="${gi}" role="button" tabindex="0">
+  return `<div class="card group" data-g="${gi}" role="button" tabindex="0" aria-expanded="false">
       <div class="h"><div class="grow" style="min-width:0"><div class="n">${esc(groupName(list))}</div><div class="adr">${esc(shortAddr(list[0].a))} · 같은 자리 ${list.length}곳</div></div>${distHtml(m)}</div>
       <div class="meta">${kinds.map((k) => `<span class="pill ${k.c}"><svg><use href="${k.i}"/></svg>${k.l}</span>`).join('')}${label}</div>
-      ${facRow(sumFac(list))}<div class="more2">펼쳐 보기 ›</div>
+      ${facRow(sumFac(list))}
+      <!-- 펼침 단추는 **카드 폭만큼**(과제 19) — 오른쪽 아래 작은 글씨는
+           같은 자리 여러 곳을 볼 수 있다는 것을 알리지도, 누르기도 어려웠다. -->
+      <div class="more2"><span>펼쳐 보기</span><svg aria-hidden="true"><use href="#i-chev"/></svg></div>
     </div>
     <div class="kids" id="kids-${gi}">${list.map((r) => cardHtml(r, m, now)).join('')}</div>`;
 }
@@ -992,7 +995,10 @@ async function showList(quiet) {
     }));
     body.querySelectorAll('[data-g]').forEach((c) => (c.onclick = () => {
       const on = $(`#kids-${c.dataset.g}`).classList.toggle('on');
-      c.querySelector('.more2').textContent = on ? '접기 ›' : '펼쳐 보기 ›';
+      // 글자만 바꾼다 — 단추 크기는 카드 폭으로 고정이라 두 상태가 같다(과제 19).
+      c.querySelector('.more2 span').textContent = on ? '접기' : '펼쳐 보기';
+      c.classList.toggle('open2', on);
+      c.setAttribute('aria-expanded', on ? 'true' : 'false');
     }));
   }
   body.querySelectorAll('[data-go2]').forEach((b) => (b.onclick = () => go(b.dataset.go2)));

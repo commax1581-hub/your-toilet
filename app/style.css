@@ -170,7 +170,16 @@ button{font-family:inherit}
 .fac .none{font-size:0.8125rem;color:var(--sub);font-weight:500}
 .secline{font-size:0.8125rem;font-weight:800;color:var(--sub);margin:12px 2px 6px}
 .secline:first-of-type{margin-top:2px}
-.more2{margin-top:6px;text-align:right;font-size:0.8125rem;font-weight:700;color:var(--brand)}
+/* 펼침 단추 — **카드 폭만큼 바**(과제 19). 카드 안쪽 여백(11px 12px)을 음수 여백으로
+   되돌려 카드 끝까지 닿게 하고, 눈으로 보이는 낮은 바닥·윗줄을 둔다.
+   가로가 고정이라 「펼쳐 보기」와 「접기」가 같은 크기다. */
+.more2{display:flex;align-items:center;justify-content:center;gap:4px;
+  margin:9px -12px -11px -12px;padding:12px;min-height:2.75rem;
+  border-top:1px solid var(--line);border-radius:0 0 11px 11px;
+  background:var(--soft);font-size:0.875rem;font-weight:800;color:var(--brand)}
+.more2 svg{width:1.0625rem;height:1.0625rem;flex:none;transition:transform .15s}
+.card.group.open2 .more2 svg{transform:rotate(180deg)}   /* 접을 때는 꺽쇠가 위를 가리킨다 */
+@media (prefers-reduced-motion:reduce){.more2 svg{transition:none}}
 .kids{margin:0 0 8px;padding:0 0 0 10px;border-left:3px solid var(--brand-soft);display:none}
 .kids.on{display:block}
 .empty{text-align:center;padding:26px 10px}
