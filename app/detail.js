@@ -88,10 +88,6 @@ function openDetail(rec, m) {
       ${m != null ? `<div class="dm"><svg><use href="#i-walk"/></svg>${m < 1000 ? `${Math.round(m)}m` : `${(m / 1000).toFixed(1)}km`} · 걸어서 약 ${Math.max(1, Math.round(m / WALK))}분</div>` : ''}
     </div>
     ${longNotice(rec, st.s)}
-    <div class="dsec"><h3>시설</h3>${facBig(rec)}</div>
-    <div class="dsec"><h3>여는 시간</h3>
-      <div class="dtime">${st.html}<div class="raw">공공데이터 표기 · <b>${esc(rec.ht || '적혀 있지 않음')}</b></div></div>
-    </div>
     <div class="dsec"><h3>길찾기</h3>
       <div class="dbtns">
         <a class="btn main" href="${L.naverWalk}" target="_blank" rel="noopener"><svg><use href="#i-walk"/></svg>네이버 도보 길찾기</a>
@@ -99,6 +95,10 @@ function openDetail(rec, m) {
       </div>
       <div class="dsub"><b>걸어가는 길은 네이버</b>를 쓰세요. 카카오맵 길찾기는 <b>자동차 경로로 열립니다</b> — 앱에서 도보로 바꿀 수 있지만 한 번 더 눌러야 합니다.
         휴대폰에서 카카오맵 앱으로 열리면 목적지가 <b>좌표로 보일 수 있습니다</b>.${rec.p ? ' 아래 <b>카카오 장소</b>로 열면 이름 그대로 보입니다.' : ''}</div>
+    </div>
+    <div class="dsec"><h3>시설</h3>${facBig(rec)}</div>
+    <div class="dsec"><h3>여는 시간</h3>
+      <div class="dtime">${st.html}<div class="raw">공공데이터 표기 · <b>${esc(rec.ht || '적혀 있지 않음')}</b></div></div>
     </div>
     <div class="dsec"><h3>지도에서 보기</h3>
       <div class="dbtns">
@@ -124,7 +124,7 @@ function openDetail(rec, m) {
       <div class="dsub">출처 행정안전부 공중화장실정보(공공데이터포털) · 공공데이터 기준일 ${S.index.date}${rec.dy ? ` · 지자체가 적은 정보 기준 <b>${rec.dy}년</b>` : ''}
 ${rec.dy ? ' · ' : ''}번호 ${esc(rec.id)}${rec.ids ? ` · 합친 등록 ${rec.ids.length}건` : ''}
         ${old ? '<br><b>정보가 오래됐습니다.</b> 지금과 다를 수 있어요.' : ''}</div>
-      <div class="dfix"><b>정보가 틀렸나요?</b><br>${tel ? '① 위 관리기관에 전화 ② ' : '① '}<span id="d-gov">해당 시군구 홈페이지</span> ${tel ? '③' : '②'} <a href="https://www.data.go.kr/tcs/opd/ndm/view.do" target="_blank" rel="noopener">공공데이터포털 오류 신고</a>
+      <div class="dfix"><b>정보가 틀렸나요?</b><br>${tel ? '① 위 관리기관에 전화 ② ' : '① '}<span id="d-gov">해당 시군구 홈페이지</span> ${tel ? '③' : '②'} <a href="https://www.data.go.kr/data/15155058/openapi.do" target="_blank" rel="noopener">공공데이터포털 오류 신고</a>
         <div class="dsub">이 화장실의 <b>원천데이터 관리기관</b>은 위에 적힌 곳입니다. 틀린 내용은 그곳에 알려야 고쳐집니다.</div></div>
     </div>`;
   markDetail({ k: 't', n: rec.n, la: rec.la, lo: rec.lo, rec });

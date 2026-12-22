@@ -40,6 +40,8 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /** 기준 위치 줄에 쓸 짧은 주소 — 지금 있는 시·도 이름은 빼서 도로명·건물이 잘리지 않게 */
 const shortAddr = (a) => String(a || '').replace(/^(서울특별시|부산광역시|대구광역시|인천광역시|광주광역시|대전광역시|울산광역시|세종특별자치시|경기도|강원특별자치도|강원도|충청북도|충청남도|전북특별자치도|전라북도|전라남도|경상북도|경상남도|제주특별자치도|서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)\s+/, '');
+/** 반경을 사람이 읽는 말로 — 2km·5km로 넓혀도 '1km'로 굳던 자리를 한 곳으로 모았다(T41) */
+const rLabel = (r) => (r < 1000 ? `${r}m` : `${r / 1000}km`);
 const hhmm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
 /* ── 화면 전환 ─────────────────────────────
@@ -112,7 +114,9 @@ function applyPrefs() {
   background(dark);                                     // 어두운 모드면 첫 화면도 밤 그림으로
   $('#seg-theme').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === t));
   $('#seg-size').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === z));
-  if (map) setTimeout(() => map.relayout(), 0);
+  // 핀 화면이 **보일 때만** 지도를 다시 그린다 — 숨은 지도에 relayout을 부르면 idle이 뜨고,
+  // 그 showAddr()가 기준 위치(S.base)를 엉뚱한 중심으로 덮어쓴다(T40).
+  if (map && S.screen === 'pin') setTimeout(() => map.relayout(), 0);
 }
 
 /** 지금 보고 있는 상세(화장실 또는 역) — 별 버튼과 '최근 본 곳'이 함께 본다 */
@@ -292,6 +296,10 @@ async function openPin(mode, at) {
   S.mode = mode;
   const c = at || S.gps;
   $('#pin-radius').hidden = mode === 'gps';
+  // 고른 반경을 핀 화면 단추에도 비춘다 — 2km·5km로 넓힌 뒤 돌아오면 500m가 켜져 있었다(T41)
+  const rr = $('#pin-radius');
+  if (!rr.querySelector(`span[data-r="${S.radius}"]`)) rr.insertAdjacentHTML('beforeend', `<span data-r="${S.radius}">${rLabel(S.radius)}</span>`);
+  rr.querySelectorAll('span').forEach((x) => x.classList.toggle('on', +x.dataset.r === S.radius));
   $('#pin-s').textContent = mode === 'gps' ? '지도를 움직여 핀을 정확한 자리에 맞춰 주세요' : '핀을 옮기고 반경을 고를 수 있어요';
   $('#b-here').textContent = mode === 'gps' ? '여기 맞아요' : '이 위치에서 찾기';
   go('pin');
@@ -309,7 +317,10 @@ async function openPin(mode, at) {
   const center = new kakao.maps.LatLng(c.la, c.lo);
   if (!map) {
     map = new kakao.maps.Map($('#map'), { center, level: 3 });
-    kakao.maps.event.addListener(map, 'idle', () => showAddr(map.getCenter()));
+    kakao.maps.event.addListener(map, 'idle', () => {
+      if (S.screen !== 'pin') return;      // 숨은 동안 뜬 idle로 기준 위치를 덮지 않는다(T40)
+      showAddr(map.getCenter());
+    });
   } else {
     map.relayout();
     map.setCenter(center);
@@ -550,7 +561,8 @@ const clearFilter = () => { S.f = { bell: 0, acc: 0, dp: 0, kid: 0, ft: '' }; S.
 function chipRows() {
   const c = (on, label, attr) => `<span class="chip${on ? ' on' : ''}" ${attr}>${label}</span>`;
   return `<div class="chips">${c(S.openOnly, '지금 열림', 'id="c-open"')}
-      ${[300, 500, 1000].map((r) => c(S.radius === r, r < 1000 ? `${r}m` : '1km', `data-r="${r}"`)).join('')}</div>
+      ${[...new Set([300, 500, 1000, S.radius])].sort((x, y) => x - y)
+        .map((r) => c(S.radius === r, rLabel(r), `data-r="${r}"`)).join('')}</div>
     ${S.railsNear ? `<div class="chips">${c(S.gate, '개찰구 밖만', 'id="c-gate"')}<span class="chiphint">표 없이 들어갈 수 있는 역 화장실</span></div>` : ''}
     <div class="chips">${c(S.f.bell, '안심', 'data-f="bell"')}${c(S.f.acc, '장애인', 'data-f="acc"')}
       ${c(S.f.dp, '기저귀', 'data-f="dp"')}${c(S.f.kid, '어린이', 'data-f="kid"')}
@@ -766,7 +778,7 @@ async function showList(quiet) {
   const hitHtml = hits.length
     ? `<div class="secline">찾으신 곳 · ${esc(S.query.name)}</div>`
       + hits.map((x) => cardHtml(x.r, x.m, now)).join('')
-      + `<div class="secline">둘레 ${S.radius < 1000 ? `${S.radius}m` : '1km'} 안</div>`
+      + `<div class="secline">둘레 ${rLabel(S.radius)} 안</div>`
     : (S.query && railHit
       ? `<div class="nohit"><b>${esc(S.query.name)}의 화장실은 아래 <span class="ln">${esc(lineLabel(railHit.st))}</span> 상자에 있어요</b>
            역 화장실은 <b>지자체가 아니라 철도 운영기관</b>(${esc(railHit.st.src)})이 관리해 <b>따로</b> 보여 드립니다.</div>`
@@ -792,22 +804,22 @@ async function showList(quiet) {
   S.groups = [...gmap.values()];
   S.rails = rails;                                       // 지도도 같은 목록을 본다
 
-  const head = `<div class="basebar"><b><svg class="ic"><use href="#i-pin"/></svg>${esc(base.name || shortAddr(base.addr))}<span class="r">${base.name ? `${esc(shortAddr(base.addr))} · ` : ''}이 위치에서 ${S.radius < 1000 ? `${S.radius}m` : '1km'} 안</span></b><button id="b-change">위치 바꾸기</button></div>
+  const head = `<div class="basebar"><b><svg class="ic"><use href="#i-pin"/></svg>${esc(base.name || shortAddr(base.addr))}<span class="r">${base.name ? `${esc(shortAddr(base.addr))} · ` : ''}이 위치에서 ${rLabel(S.radius)} 안</span></b><button id="b-change">위치 바꾸기</button></div>
     ${chipRows()}`;
   const foot = `<div class="foot">출처 행정안전부 공중화장실정보 · 기준일 ${idx.date}
     ${S.railsNear && RAIL && RAIL.date ? `<br>역 안 화장실 — 국가철도공단 ${RAIL.date['국가철도공단']} · 서울교통공사 ${RAIL.date['서울교통공사']}` : ''}<br>
     실제와 다를 수 있습니다. 시설 상태·개방 시간은 <b>원천데이터 관리기관</b>에 확인해 주세요.<br>
-    <a href="https://www.data.go.kr/tcs/opd/ndm/view.do" target="_blank" rel="noopener">공공데이터 오류 신고</a>
+    <a href="https://www.data.go.kr/data/15155058/openapi.do" target="_blank" rel="noopener">공공데이터 오류 신고</a>
     · <button class="linklike" data-go2="info">알아보기</button></div>`;
 
   if (!shown.length && !rails.length) {
     const wider = [1000, 2000, 5000].find((r) => r > S.radius && inR(r, S.openOnly).length);
     const all = inR(S.radius, false).length;
     body.innerHTML = head + hitHtml + `<div class="empty"><svg><use href="#i-pin"/></svg>
-        <b>${S.radius < 1000 ? `${S.radius}m` : `${S.radius / 1000}km`} 안에 ${S.openOnly ? '지금 열린 곳이' : '화장실이'} 없어요</b>
-        <div class="sub">${wider ? `${wider < 1000 ? `${wider}m` : `${wider / 1000}km`} 안에 ${inR(wider, S.openOnly).length}곳` : '가까운 곳에 등록된 화장실이 없습니다'}${S.openOnly && all ? ` · 닫힘·시간 확인 ${all - shown.length}곳` : ''}</div>
+        <b>${rLabel(S.radius)} 안에 ${S.openOnly ? '지금 열린 곳이' : '화장실이'} 없어요</b>
+        <div class="sub">${wider ? `${rLabel(wider)} 안에 ${inR(wider, S.openOnly).length}곳` : '가까운 곳에 등록된 화장실이 없습니다'}${S.openOnly && all ? ` · 닫힘·시간 확인 ${all - shown.length}곳` : ''}</div>
       </div>
-      ${wider ? `<button class="btn main" id="b-wide">${wider < 1000 ? `${wider}m` : `${wider / 1000}km`}까지 넓혀 보기</button>` : ''}
+      ${wider ? `<button class="btn main" id="b-wide">${rLabel(wider)}까지 넓혀 보기</button>` : ''}
       ${filterOn() ? `<button class="btn ghost" style="margin-top:8px" id="b-clear2">거르기 끄면 ${inR(S.radius, S.openOnly, true).length}곳</button>` : ''}
       ${S.openOnly && all ? '<button class="btn ghost" style="margin-top:8px" id="b-all">닫힌 곳·시간 확인 필요 포함</button>' : ''}` + foot;
     const byId0 = new Map(withD.map((x) => [x.r.id, x]));

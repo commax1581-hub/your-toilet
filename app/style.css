@@ -186,7 +186,8 @@ button{font-family:inherit}
 :root[data-theme="dark"] .gbox.primary{background:linear-gradient(135deg,rgba(91,82,214,.58),rgba(124,79,224,.58))}
 
 /* ── 보기 설정 시트 ───────────────────────── */
-.sheet{position:absolute;inset:0;z-index:20;display:none}
+/* 아래 메뉴(.tabbar 40)와 '홈 화면에 추가' 띠(.instchip 55)보다 위 — 안 그러면 맨 아래 '닫기'가 가려서 안 눌린다(T43) */
+.sheet{position:absolute;inset:0;z-index:56;display:none}
 .sheet.on{display:block}
 .sheet .dim{position:absolute;inset:0;background:rgba(10,15,25,.45)}
 .sheet .panel{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:20px 20px 0 0;padding:16px 16px calc(20px + var(--safe-b))}

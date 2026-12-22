@@ -20,7 +20,7 @@ FIXED = {  # 앱이 쓰는 고정 링크(좌표는 대구 반월당역)
     '카카오 로드뷰': 'https://map.kakao.com/link/roadview/35.864498,128.593337',
     '네이버 도보': 'https://map.naver.com/p/directions/-/128.593337,35.864498,반월당역/-/walk',
     '구글 지도': 'https://www.google.com/maps/search/?api=1&query=35.864498,128.593337',
-    '공공데이터포털 신고': 'https://www.data.go.kr/tcs/opd/ndm/view.do',
+    '공공데이터포털 신고': 'https://www.data.go.kr/data/15155058/openapi.do',
 }
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
