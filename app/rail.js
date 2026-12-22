@@ -6,6 +6,18 @@
 
 let RAIL = null, railJob = null;
 
+/* 역 화장실 자료의 **출처별** 데이터셋 화면 — 신고는 그 화면의 「오류신고 및 문의」로 한다.
+   지자체 공중화장실(15155058)로 보내면 **없는 자료에 신고하는 꼴**이라 따로 둔다.
+   - 서울교통공사: 우리가 쓰는 파일과 같은 데이터셋 하나(15044453, `서울교통공사_역사공중화장실정보`).
+   - 국가철도공단: **노선마다 데이터셋이 따로**라(수도권1호선 15041254 · 4호선 15041257 … 20개 남짓)
+     하나로 고를 수 없어 그 기관의 화장실 데이터 **목록**으로 보낸다. 어디로 보낼지는 사용자 결정 대기. */
+const SRC_DATA = {
+  '서울교통공사': 'https://www.data.go.kr/data/15044453/fileData.do',
+};
+const RAIL_LIST = 'https://www.data.go.kr/tcs/dss/selectDataSetList.do?keyword=%EA%B5%AD%EA%B0%80%EC%B2%A0%EB%8F%84%EA%B3%B5%EB%8B%A8%20%ED%99%94%EC%9E%A5%EC%8B%A4';
+const srcData = (src) => SRC_DATA[String(src || '').trim()] || RAIL_LIST;
+
+
 /** 운영기관 → 노선 앞에 붙일 지역(이미 지역이 든 노선이름은 그대로) */
 function lineLabel(st) {
   const R = { 서울교통공사: '서울', 서울시메트로9호선주식회사: '서울', 인천교통공사: '인천', 부산교통공사: '부산',
@@ -132,7 +144,7 @@ function openRailDetail(st, m) {
     <div class="dsec"><h3>이 정보는</h3>
       <div class="dsub">출처 <b>${esc(st.src)}</b>(공공데이터포털) · 기준일 ${(RAIL.date || {})[st.src] || ''}${t0.ry ? ` · 리모델링 ${esc(t0.ry)}년` : ''}<br>
         지자체 공중화장실 데이터와 <b>합치지 않고 따로</b> 보여 줍니다. 두 출처의 값을 섞으면, 틀렸을 때 <b>누구에게 알려야 할지</b> 알 수 없기 때문입니다.</div>
-      <div class="dfix"><b>정보가 틀렸나요?</b><br>① <b>${esc(st.op)}</b>(원천데이터 관리기관)에 알리기 ② <a href="https://www.data.go.kr/data/15155058/openapi.do" target="_blank" rel="noopener">공공데이터포털 오류 신고</a>
+      <div class="dfix"><b>정보가 틀렸나요?</b><br>① <b>${esc(st.op)}</b>(원천데이터 관리기관)에 알리기 ② <a href="${srcData(st.src)}" target="_blank" rel="noopener">공공데이터포털 오류 신고</a>
         <div class="dsub">역 화장실의 <b>원천데이터 관리기관</b>은 철도 운영기관입니다 — 지자체에 알리면 고쳐지지 않습니다.</div></div>
     </div>`;
   markDetail({ k: 'r', n: `${st.n}역`, la: st.la, lo: st.lo, st });
