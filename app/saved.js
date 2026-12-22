@@ -114,7 +114,7 @@ function renderSaved() {
       : '<div class="sempty">집·회사처럼 <b>자주 가는 자리</b>를 저장해 두면, 그 둘레 화장실을 한 번에 볼 수 있어요.</div>'}
     <h3 class="ssec">저장한 화장실 ${spots.length ? `<span>${spots.length}</span>` : ''}</h3>
     ${spots.length ? spots.map((x) => savedRow(x, list.indexOf(x), 'fav')).join('')
-      : '<div class="sempty">화장실 정보 화면에서 오른쪽 위 <b>저장</b>을 누르면 여기에 담깁니다.</div>'}
+      : '<div class="sempty">화장실 정보 화면에서 오른쪽 위 <b>저장</b>을 누르면 여기에 담겨요.</div>'}
     <div class="sfoot"><b>이 휴대폰 안에만 남아요.</b> 서버로 보내지 않아요.</div>
     ${list.length ? '<button class="btn ghost danger" id="b-clearfav"><svg><use href="#i-trash"/></svg>저장한 곳 모두 지우기</button>' : ''}`;
   bindSaved(body, 'fav', list);
@@ -144,7 +144,7 @@ function askClear(btn, what, run) {
   if (btn.dataset.ask) return run();
   btn.dataset.ask = '1';
   btn.classList.add('armed');
-  btn.innerHTML = `<svg><use href="#i-trash"/></svg>정말 지울까요? 한 번 더 누르면 ${what}이 모두 지워집니다`;
+  btn.innerHTML = `<svg><use href="#i-trash"/></svg>정말 지울까요? 한 번 더 누르면 ${what}이 모두 지워져요`;
   setTimeout(() => {
     if (!btn.isConnected) return;
     delete btn.dataset.ask;

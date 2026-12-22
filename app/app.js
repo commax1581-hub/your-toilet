@@ -565,7 +565,7 @@ async function doSearch(q, auto) {
     // 전에는 '주소창이 localhost:8000인지 확인하세요'라고 적혀 있었다 — 만든 사람만 알아듣는 말(과제 14)
     box.innerHTML = `<div class="note"><b>지금은 장소 검색을 쓸 수 없어요</b><br>
       인터넷이 약하거나 잠시 연결이 끈긴 것 같아요. 잠시 뒤에 다시 찾아보세요.<br>
-      <b>내 위치로</b> 찾는 것은 그대로 됩니다.</div>`;
+      <b>내 위치로</b> 찾는 것은 그대로 돼요.</div>`;
     return;
   }
   const done = (list) => { if (job === searchJob) showSug(list, q); };
@@ -905,11 +905,11 @@ async function showList(quiet) {
       + `<div class="secline">둘레 ${rLabel(S.radius)} 안</div>`
     : (S.query && railHit
       ? `<div class="nohit"><b>${esc(S.query.name)}의 화장실은 아래 <span class="ln">${esc(lineLabel(railHit.st))}</span> 상자에 있어요</b>
-           역 화장실은 <b>지자체가 아니라 철도 운영기관</b>(${esc(railHit.st.src)})이 관리해 <b>따로</b> 보여 드립니다.</div>`
+           역 화장실은 <b>지자체가 아니라 철도 운영기관</b>(${esc(railHit.st.src)})이 관리해 <b>따로</b> 보여 드려요.</div>`
       : S.query
       ? `<div class="nohit">${PRIVATE_BIG.test(S.query.name)
             ? `<b>${esc(S.query.name)}에는 등록된 화장실이 없어요</b>
-               백화점·마트 같은 <b>민간 건물</b>은 지자체에 신고된 곳만 공공데이터에 들어옵니다. 실제로는 있을 수 있으니 <b>안내 데스크에 물어보세요.</b>`
+               백화점·마트 같은 <b>민간 건물</b>은 지자체에 신고된 곳만 공공데이터에 들어와요. 실제로는 있을 수 있으니 <b>안내 데스크에 물어보세요.</b>`
             : TRANSPORT.test(S.query.name)
               ? `<b>${esc(S.query.name)}은(는) 공공데이터에 없어요</b>
                  역·터미널 화장실은 <b>철도 운영기관이 관리</b>해 지자체 공중화장실 목록에서 빠지는 일이 잦아요.

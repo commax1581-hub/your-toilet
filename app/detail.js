@@ -25,7 +25,7 @@ function longNotice(rec, st) {
   if (rec.h.ir) n.push(['적힌 시각 기준', '공공데이터의 개방시간 코드는 <b>불규칙</b>인데 상세에 시각이 적혀 있어 그 시각으로 안내해요. 실제 개방 시간은 달라질 수 있어요.']);
   if (st.holi) n.push([st.holi + ' 확인', '관공서·사무실 건물은 ' + st.holi + '에 닫혀 있을 수 있어요. 공공데이터에 ' + st.holi + ' 시간이 따로 적혀 있지 않아 <b>확인이 필요해요.</b>']);
   else if (st.k === 'unknown') n.push(['시간 확인 필요', '공공데이터에 여는 시간이 "근무시간"처럼 적혀 있어 지금 열려 있는지 알 수 없어요. 관리기관에 전화로 확인할 수 있어요.']);
-  if (rec.ni) n.push(['시설 정보 없음', '변기 수가 공공데이터에 적혀 있지 않아요. <b>없다는 뜻은 아닙니다.</b>']);
+  if (rec.ni) n.push(['시설 정보 없음', '변기 수가 공공데이터에 적혀 있지 않아요. <b>없다는 뜻은 아니에요.</b>']);
   else if (rec.fq) n.push(['여성 칸 표기 없음', '여성용 변기 수가 0으로 적혀 있어 <b>남녀 공용 한 칸</b>일 수 있어요.']);
   return n.map((x) => `<div class="dnote"><b>${x[0]}</b>${x[1]}</div>`).join('');
 }
@@ -100,13 +100,13 @@ function openDetail(rec, m) {
       </div>
       <div class="dsub"><b>걸어가는 길은 네이버</b>를 쓰세요.</div>
       <details class="dwhy"><summary>카카오맵은 왜 자동차로 열리나요?</summary>
-        <div class="dsub">카카오맵 길찾기는 <b>자동차 경로로 열립니다</b> — 앱에서 도보로 바꿀 수 있지만 한 번 더 눌러야 합니다.
+        <div class="dsub">카카오맵 길찾기는 <b>자동차 경로로 열려요</b> — 앱에서 도보로 바꿀 수 있지만 한 번 더 눌러야 해요.
         휴대폰에서 카카오맵 앱으로 열리면 목적지가 <b>좌표로 보일 수 있어요</b>.${rec.p ? ' 아래 <b>카카오 장소</b>로 열면 이름 그대로 보여요.' : ''}</div></details>
     </div>
     <div class="dsec"><h3>시설</h3>${facBig(rec)}</div>
     <div class="dsec"><h3>여는 시간</h3>
       <div class="dtime">${st.html}<div class="raw">공공데이터 표기 · <b>${esc(rec.ht || '적혀 있지 않음')}</b></div></div>
-      ${rec.h.ir ? '<div class="dsub">원본에 <b>‘불규칙’</b>으로 적혀 있어, 위 시각은 <b>적힌 시각 기준</b>입니다 — 실제로는 다를 수 있어요.</div>' : ''}
+      ${rec.h.ir ? '<div class="dsub">원본에 <b>‘불규칙’</b>으로 적혀 있어, 위 시각은 <b>적힌 시각 기준</b>이에요 — 실제로는 다를 수 있어요.</div>' : ''}
     </div>
     <div class="dsec"><h3>지도에서 보기</h3>
       <div class="dbtns three">
@@ -115,7 +115,7 @@ function openDetail(rec, m) {
         <a class="btn ghost" href="${L.google}" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>구글 지도</a>
       </div>
       <details class="dwhy"><summary>지도마다 좀 다르게 보여요</summary>
-        <div class="dsub">구글 지도는 국내 장소 이름을 갖고 있지 않아 <b>좌표로 표시</b>됩니다(위치는 정확해요).</div></details>
+        <div class="dsub">구글 지도는 국내 장소 이름을 갖고 있지 않아 <b>좌표로 표시</b>돼요(위치는 정확해요).</div></details>
     </div>
     <div class="dsec"><h3>입구 확인 (로드뷰)</h3>
       <div class="dbtns">
@@ -151,6 +151,6 @@ ${rec.dy ? ' · ' : ''}번호 ${esc(rec.id)}${rec.ids ? ` · 합친 등록 ${rec
     const t2 = $('#d-govtel');
     if (g && g.대표전화 && t2) t2.outerHTML =
       `<a class="btn ghost" href="tel:${String(g.대표전화).replace(/[^0-9+-]/g, '')}"><svg><use href="#i-tel"/></svg>${esc(g.기관)} 대표 ${esc(g.대표전화)}</a>`
-      + '<span class="dsub">시설 전화가 아니라 <b>구청 대표번호</b>입니다 — 담당 부서로 연결해 달라고 하세요.</span>';
+      + '<span class="dsub">시설 전화가 아니라 <b>구청 대표번호</b>예요 — 담당 부서로 연결해 달라고 하세요.</span>';
   });
 }

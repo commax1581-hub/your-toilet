@@ -130,17 +130,17 @@ function openRailDetail(st, m) {
     </div>
     <div class="dnote"><b>역 한 곳에 점 하나</b>지도의 점은 <b>역 위치</b>이에요. 역 안 어디인지는 아래 <b>층·개찰구·출구</b>를 보세요.</div>
     ${st.t.some((t) => t.g) ? '<div class="dnote"><b>개찰구 안</b>교통카드로 들어가야 쓸 수 있는 곳이 있어요.</div>' : ''}
-    ${st.src === '국가철도공단' ? '<div class="dnote"><b>이 출처가 주지 않는 것</b>여는 시간·변기 수·기저귀교환대·비상벨이 <b>이 데이터에는 없어요.</b> 없다는 뜻이 아닙니다.</div>' : ''}
+    ${st.src === '국가철도공단' ? '<div class="dnote"><b>이 출처가 주지 않는 것</b>여는 시간·변기 수·기저귀교환대·비상벨이 <b>이 데이터에는 없어요.</b> 없다는 뜻이 아니에요.</div>' : ''}
     <div class="dsec"><h3>다른 길찾기</h3>
       <div class="dbtns">
         <a class="btn ghost" href="https://map.kakao.com/link/to/${encodeURIComponent(nm)},${ll}" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>카카오맵 길찾기<small>자동차 기준</small></a>
       </div>
       <div class="dsub">역 출입구까지 안내해요. <b>출입구를 지나서는 아래 안내를 보고</b> 찾아가세요.
-        카카오맵 길찾기는 <b>자동차 경로로 열립니다.</b></div>
+        카카오맵 길찾기는 <b>자동차 경로로 열려요.</b></div>
     </div>
     <div class="dsec"><h3>역 안 어디에 (${st.t.length}곳)</h3>
       ${st.t.map((t) => `<div class="rseat">${railSeat(t)}${fac(t)}</div>`).join('')}
-      <div class="dsub">층은 <b>지면에서 가까운 순</b>으로, 같은 층이면 <b>개찰구 밖</b>을 먼저 보여 줍니다.</div>
+      <div class="dsub">층은 <b>지면에서 가까운 순</b>으로, 같은 층이면 <b>개찰구 밖</b>을 먼저 보여 줘요.</div>
     </div>
     <div class="dsec"><h3>지도·입구 확인</h3>
       <div class="dbtns">
@@ -152,7 +152,7 @@ function openRailDetail(st, m) {
         <a class="btn ghost" href="tel:${tel}"><svg><use href="#i-tel"/></svg>${esc(t0.tel)}</a></div></div>` : ''}
     <div class="dsec"><h3>이 정보는</h3>
       <div class="dsub">출처 <b>${esc(st.src)}</b>(공공데이터포털) · 기준일 ${(RAIL.date || {})[st.src] || ''}${t0.ry ? ` · 리모델링 ${esc(t0.ry)}년` : ''}<br>
-        지자체 공중화장실 데이터와 <b>합치지 않고 따로</b> 보여 줍니다. 두 출처의 값을 섞으면, 틀렸을 때 <b>누구에게 알려야 할지</b> 알 수 없기 때문이에요.</div>
+        지자체 공중화장실 데이터와 <b>합치지 않고 따로</b> 보여 줘요. 두 출처의 값을 섞으면, 틀렸을 때 <b>누구에게 알려야 할지</b> 알 수 없기 때문이에요.</div>
       <div class="dfix"><b>정보가 틀렸나요?</b><br>① <b>${esc(st.op)}</b>(관리기관)에 알리기 ② <a href="${srcData(st.src)}" target="_blank" rel="noopener">공공데이터포털 오류 신고</a>
         <div class="dsub">역 화장실의 <b>관리기관</b>은 철도 운영기관이에요 — 지자체에 알리면 고쳐지지 않아요.<br>공공데이터포털에서 신고하려면 <b>로그인이 필요해요.</b></div></div>
     </div>`;

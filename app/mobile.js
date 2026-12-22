@@ -30,7 +30,7 @@ function inAppBanner() {
   const who = IN_APP === 'kakao' ? '카카오톡' : '앱';
   document.body.insertAdjacentHTML('afterbegin', `<div class="inapp" id="inapp">
       <svg class="ic"><use href="#i-q"/></svg>
-      <span><b>${who} 안에서는 내 위치를 쓸 수 없어요.</b><br>브라우저로 열면 가까운 화장실을 찾아 드립니다.</span>
+      <span><b>${who} 안에서는 내 위치를 쓸 수 없어요.</b><br>브라우저로 열면 가까운 화장실을 찾아 드려요.</span>
       <button class="go" id="inappOpen">브라우저로 열기</button>
       <button class="x" id="inappX" aria-label="안내 닫기"><svg><use href="#i-x"/></svg></button>
     </div>`);
